@@ -14,6 +14,9 @@
 # silently rewritten to .specify/extensions/reconcile/... inside the prompt.
 tests/
 
+# README banner, shown only on GitHub.
+assets/
+
 # Local agent and tooling configuration.
 .claude/
 .codemie/
