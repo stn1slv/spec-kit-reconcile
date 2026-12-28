@@ -1,4 +1,6 @@
-# Spec-Kit Reconcile
+<p align="center">
+  <img src="assets/banner.png" alt="spec-kit-reconcile: bring specs back in line with the code" width="800">
+</p>
 
 A Spec-Kit extension to reconcile documentation with implementation drift.
 
