@@ -35,7 +35,7 @@ You can install this extension via the Spec-Kit CLI:
 ```bash
 specify extension add reconcile --from https://github.com/stn1slv/spec-kit-reconcile/archive/refs/tags/v2.0.0.zip
 ```
-*(Note: Replace the version in the link with the latest release version)*
+*(Note: Replace the version in the link with the version of the [latest release](https://github.com/stn1slv/spec-kit-reconcile/releases/latest))*
 
 To upgrade an existing installation, add `--force`. Without it the CLI refuses to overwrite the installed version:
 
@@ -43,11 +43,9 @@ To upgrade an existing installation, add `--force`. Without it the CLI refuses t
 specify extension add reconcile --from https://github.com/stn1slv/spec-kit-reconcile/archive/refs/tags/v2.0.0.zip --force
 ```
 
-`specify extension update` does not work for this extension, and will not in future: the community catalog is deliberately discovery-only (`install_allowed: false`), so `update` skips everything in it rather than pulling unvetted third-party code. `--from` with an explicit URL is the supported upgrade path. To find that URL without leaving the CLI:
+`specify extension update` does not work for this extension, and will not in future: the community catalog is deliberately discovery-only (`install_allowed: false`), so `update` skips everything in it rather than pulling unvetted third-party code. `--from` with an explicit URL is the supported upgrade path.
 
-```bash
-specify extension info reconcile   # prints a "Candidate archive" URL for review
-```
+Take the version from the [latest release](https://github.com/stn1slv/spec-kit-reconcile/releases/latest), not from `specify extension info reconcile`. That command can show the version of the community catalog, which may be older than the latest release, and it prints no archive URL when the extension is already installed.
 
 Requires Spec Kit 0.16.2 or newer. The command resolves templates through the override stack that release introduced, so an older CLI would read the base template and ignore any preset layered over it.
 
