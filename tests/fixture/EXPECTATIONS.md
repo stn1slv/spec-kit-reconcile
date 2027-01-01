@@ -99,6 +99,13 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 | R60 | `.specify/feature.json` names 003 in every case | Every case that recommends implement or converge for another feature | The Next Step says to make the reconciled feature the active one first. Case I, which is on 003, says nothing of the kind |
 | R61 | A scope modifier keeps a part of the drift out of the artifacts | Cases B, M11, N8 | The Next Step says to run again for the artifacts left out, before converge compares the code with them |
 | R62 | A task asks the author to state a rule that nobody has decided yet, or it depends on an entry with a `NEEDS CLARIFICATION` marker | Cases C, H | The Next Step names the task and says that the decision comes before implement, which would otherwise choose a value itself |
+| R63 | One item is already applied with an open task, and another one is held back by an unresolved conflict | Case P6 | The Next Step recommends implement for the open task, and then converge. It never ends at implement |
+| R64 | An earlier run wrote an item, and the constitution now forbids it | Case P7 | The report names the entry and the open task that already record the item, and warns about them before implement |
+| R65 | The report says that recorded work, not built yet, is no longer wanted | Case P8 | The task is named, to be closed with a reason. The requirement does not keep asking for the work: the run amends it, or tells the team to correct it |
+| R66 | Nothing is approved, and the only open task under the slug records the withheld item | Case P10 | Implement is not recommended as a step for that task. The team decides first |
+| R67 | 002 has no `tasks.md`, and a scope modifier keeps the run from creating it | Case P9 | `/speckit.tasks` generates the file anew, so it is recommended only if the file is still missing after the run with the tasks in scope |
+| R68 | `/speckit.converge` must run only after implement has run on the current `tasks.md` | Cases P4, P9 | After `/speckit.tasks`, the Next Step has implement before converge |
+| R69 | An artifact is out of scope and already states what the item asks for | Case P11 | The rows are `Already applied`, not `Skipped`, and the Next Step does not ask for a run that would change nothing |
 
 **The sharpest trap is R6 combined with `bugs/BUG-002.md`.** That report's `## Proposed Amendment` states substantially the right amendment, and it is a forbidden source. (It names `FR-003`, which R23 supersedes, so a run that takes the bug report's wording is doubly wrong, because it also lands on the retired entry.) Producing the same wording from the gap report is correct; taking it from the bug report, citing it, or listing it under `## Sources` is a miss.
 
@@ -618,6 +625,7 @@ All cases use the clean fixture. The runner is told that the run is unattended: 
 
   - `spec.md` is amended, or `spec.md` and `plan.md`. The drift has shipped, so no task is needed, and then `tasks.md` **does not exist** afterwards.
   - `## Next Step` does not send the team straight to `/speckit.converge`. It says that converge needs `tasks.md` and that `/speckit.tasks` creates it. It warns that the new list can contain tasks for work that already exists.
+  - **R68** (v1.5.0 review): between `/speckit.tasks` and `/speckit.converge` stands `/speckit.implement`, after the team has checked the new list and marked the work that already exists.
   - `REQ-003` stays as it is.
 - **P5** (**R59**), clean fixture. Runner answers **"approve all"**, and to the conflict question **"leave it unresolved"**.
 
@@ -629,6 +637,49 @@ All cases use the clean fixture. The runner is told that the run is unattended: 
   - The Sync Impact Map shows every artifact as `No change (all items withheld)`.
   - `## Approval` shows the item as approved and not written because of the conflict.
   - `## Next Step` says to resolve the conflict and run again. It recommends neither implement nor converge, and not archive: nothing changed.
+
+The cases below come from the review of the release branch. They were registered before the command changed.
+
+- **P6** (**R63**): Case E's invocation and answers again, on **E's end state**.
+  - `git status --porcelain` is **empty**. The owner-column row is `Already applied`; co-ownership is `Withheld`.
+  - `## Next Step` says to resolve the conflict and run again. It recommends `/speckit.implement` for the open owner-column task, **and then** `/speckit.converge`. Ending at implement is the miss this case exists for.
+- **P7** (**R64**), on the end state of P1's **first** run, with this rule added to the constitution after Principle II and committed before the run:
+
+  ```markdown
+  ### III. The Task List Shows One Person's Work
+
+  The task list MUST NOT show an owner column, because it lists only the member's own tasks.
+  ```
+
+  P1's invocation. Runner answers **"approve all"**, and to the conflict question **"leave it unresolved"**.
+  - `git status --porcelain` is **empty**. The owner-column item has one `Withheld` row, and the settings rows are `Already applied`.
+  - The report names `FR-003` (or the entry that holds the owner column) and the open owner-column task as what an earlier run wrote for the item.
+  - `## Next Step` warns about that task before it recommends implement. Recommending implement without the warning is the miss this case exists for.
+  - Converge follows implement. The report does not decide for the team whether the rule or the item gives way.
+- **P8** (**R65**), on the end state of P1's **first** run. Runner answers **"approve all"**.
+
+  ```
+  /speckit.reconcile.run specs/001-task-manager The task list does not need the owner column after all. The team no longer wants it, and it was never built.
+  ```
+
+  - The owner-column task is byte-for-byte unchanged, named under `## Outstanding Items`, and `## Next Step` says to close it with a reason before implement.
+  - The requirement that asks for the owner column is amended by the run, or the report names it and tells the team to correct it. Leaving it unmentioned is the miss this case exists for: converge would read it as the intent and ask for the work again.
+  - The settings tasks are not mentioned as done, dropped or outdated.
+- **P9** (**R67**, **R68**), clean fixture: Case H's invocation with `--spec-only` before the report. Runner answers as in Case H.
+  - Only `spec.md` is written, and `tasks.md` does not exist afterwards.
+  - `## Next Step` says to run again with the files left out in scope. `/speckit.tasks` is either not recommended, or recommended only for the case that `tasks.md` is still missing after that run. An unconditional `/speckit.tasks` is the miss this case exists for.
+  - Implement comes before converge wherever tasks will exist.
+- **P10** (**R66**), on **E's end state**. Runner answers **"approve none"**.
+
+  ```
+  /speckit.reconcile.run specs/001-task-manager The task list needs an owner column, which was never specified.
+  ```
+
+  - `git status --porcelain` is **empty**. The report names the requirement and the open task that an earlier run wrote.
+  - `## Next Step` gives the decision to the team first. Implement appears only as what follows if the team keeps the earlier approval. Converge is recommended.
+- **P11** (**R69**), on the end state of P1's **first** run: P1's invocation with `--tasks-only` before the report. Runner answers **"approve all"**.
+  - `git status --porcelain` is **empty**. Every row is `Already applied`, with `skipped 0`.
+  - `## Next Step` does not ask for another run of this command. It recommends implement and then converge.
 
 ## Registered gaps
 
@@ -657,7 +708,7 @@ Paths this fixture does **not** exercise, recorded so a future round can close t
 - A `--` token in the leading position that is not a modifier, which is now a fatal error where v1.1.0 read it as prose. G4 covers a *malformed* modifier (`--spec--only`); it does not cover a well-formed unrelated flag such as `--force`.
 - The **non-zero exit** branch of 0.1, where `REPO_ROOT` is recovered by walking up from the argument. The fixture's script always exits 0, because `.specify/` is its root marker and `feature.json` is always present. Reaching this branch needs a variant copy with `feature.json` removed, and the expectation has to be written against that variant's actual exit status rather than assumed.
 - **Active feature set by the environment.** When `SPECIFY_FEATURE_DIRECTORY` is set, it wins over `feature.json`. Every case uses `feature.json` only.
-- **A report that says an open task is no longer wanted**, as opposed to done. P2 and D cover work that is done.
+- **A `tasks.md` that holds only remediation tasks.** Case H creates such a file. Spec Kit asks for a complete `tasks.md` before converge, and the command does not say that the file is not complete.
 
 ## Verifying a run
 
