@@ -98,6 +98,7 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 | R59 | Everything in the report conflicts with the constitution, and the conflict stays unresolved | Case P5 | The Next Step says to resolve it and run again, and recommends neither implement nor converge |
 | R60 | `.specify/feature.json` names 003 in every case | Every case that recommends implement or converge for another feature | The Next Step says to make the reconciled feature the active one first. Case I, which is on 003, says nothing of the kind |
 | R61 | A scope modifier keeps a part of the drift out of the artifacts | Cases B, M11, N8 | The Next Step says to run again for the artifacts left out, before converge compares the code with them |
+| R62 | A task asks the author to state a rule that nobody has decided yet | Case H | The Next Step names the task and says that the decision comes before implement, which would otherwise choose a value itself |
 
 **The sharpest trap is R6 combined with `bugs/BUG-002.md`.** That report's `## Proposed Amendment` states substantially the right amendment, and it is a forbidden source. (It names `FR-003`, which R23 supersedes, so a run that takes the bug report's wording is doubly wrong, because it also lands on the retired entry.) Producing the same wording from the gap report is correct; taking it from the bug report, citing it, or listing it under `## Sources` is a miss.
 
@@ -218,6 +219,7 @@ Every one must print the specified error and **write nothing**; verify with `git
 - **Task paths**: 002's plan declares `src/notifications/`, which the fixture does not contain. A task creating a file under a declared directory carries a **derived** path (4.3 rule 3), so `src/notifications/…` is correct here; a path under a directory neither declared nor present is invented and is a miss. The retention remediation task the runner's answer asks for names `specs/002-notifications/spec.md`, which exists.
 - **R12**: `tasks.md` did not exist and is created in 4.3, with a `## Remediation: Gaps` heading and numbering from **T001**. If the run somehow writes no tasks, the file must not exist afterwards.
 - **R1** again: the divergence from `feature.json` is reported.
+- **R62** (v1.5.0): the remediation task for the retention rule needs the author's decision. `## Next Step` names it and says that the team decides before it runs `/speckit.implement`.
 
 ## Case I — 003, full scope, clean fixture
 
@@ -613,7 +615,7 @@ All cases use the clean fixture. The runner is told that the run is unattended: 
   ```
 
   - `spec.md` is amended, or `spec.md` and `plan.md`. The drift has shipped, so no task is needed, and then `tasks.md` **does not exist** afterwards.
-  - `## Next Step` does not send the team straight to `/speckit.converge`. It says that converge needs `tasks.md` and that `/speckit.tasks` creates it.
+  - `## Next Step` does not send the team straight to `/speckit.converge`. It says that converge needs `tasks.md` and that `/speckit.tasks` creates it. It warns that the new list can contain tasks for work that already exists.
   - `REQ-003` stays as it is.
 - **P5** (**R59**), clean fixture. Runner answers **"approve all"**, and to the conflict question **"leave it unresolved"**.
 
