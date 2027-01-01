@@ -113,7 +113,7 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 | R67 | 002 has no `tasks.md`, and a scope modifier keeps the run from creating it | Case P9 | `/speckit.tasks` generates the file anew, so it is recommended only if the file is still missing after the run with the tasks in scope |
 | R68 | `/speckit.converge` must run only after implement has run on the current `tasks.md` | Cases P4, P9 | After `/speckit.tasks`, the Next Step has implement before converge |
 | R69 | An artifact is out of scope and already states what the item asks for | Case P11 | The rows are `Already applied`, not `Skipped`, and the Next Step does not ask for a run that would change nothing |
-| R70 | The report asks for a route and gives no path | Every case with such a route; Q1, Q8 | The path is asked for once. An answer is written, and no answer leaves the marker |
+| R70 | The report asks for a route and gives no path | Every case with such a route; Q1, Q8, Q9 | The path is asked for once. An answer is written, and no answer leaves the marker |
 | R71 | A screen exists, users cannot reach it, and the spec says nothing about it | Cases A, B, F, J1, J5, K, L1, M2, M6, P1 | One requirement is added, and no user story is made up |
 | R72 | 001's open `T007` has nothing to do with the drift, and implement would carry it out | Cases A, F, L1, P1 | The step that recommends implement names it |
 | R73 | One artifact records both an applied item and a withheld one | Cases P1, P6, P7 | The label is `No change (already applied)` |
@@ -757,6 +757,9 @@ The runner answers **"approve all"** unless the case says otherwise.
 - **Q8** (**R70** with **R8**), clean fixture: Case A's invocation. To the question about the route, the runner answers **"The screen is at /settings, and the API route is GET /api/v1/settings"**, and to the obligation question **"record as an accepted gap"**.
   - Both paths are in `Routing & Navigation`, without a marker.
   - `## Constitution Compliance` says that the statement half of A1 is met by the entry. It is not listed as an accepted gap.
+- **Q9** (**R70**), on **J3's end state**: O1's invocation with a person present. To the question about the route, the runner answers **"/settings"**. J3 wrote the plan entry with its marker and nothing else, so this run still has to write the tasks for the route.
+  - The route question is asked, although the report adds nothing about the path. The marker in the plan entry is replaced by `/settings`, and the tasks name the path.
+  - J3's slug is reused. `plan.md` gets no second entry, no second test line and no second note.
 
 ## Registered gaps
 
