@@ -21,6 +21,8 @@ cp -R tests/fixture/project /somewhere/outside/run-NN
 cd /somewhere/outside/run-NN && git init -q && git add -A && git commit -qm baseline
 ```
 
+**Give the runner the installed form of the command (v1.3.2).** `commands/reconcile.md` names core scripts as `../../scripts/...`, which Spec Kit rewrites to `.specify/scripts/...` at installation. Install the extension into an empty project and hand over the rendered file, so that the resolver path works in the copy. Command names in the report then follow that agent's form, for example `/speckit-implement`.
+
 Then `git status --porcelain` after the run is the check: empty for every rejection case, and the exact set of written files for every other case.
 
 **Spec Kit files in the fixture.** `.specify/scripts/bash/` and `.specify/templates/` are unmodified copies from Spec Kit **v1.5.1**, limited to the files the command uses (`check-prerequisites.sh`, `common.sh`, `resolve-template.sh` with its helper `markdown_sections.py`, and the spec, plan and constitution templates). Before v1.3.2 the fixture had no resolver, so every run took the direct-read fallback.
