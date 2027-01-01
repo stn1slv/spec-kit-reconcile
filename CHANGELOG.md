@@ -5,6 +5,18 @@ All notable changes to the Reconcile extension will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2027-01-01
+
+Closes the four gaps that v1.3.2 registered in the fixture.
+
+- **A route on a stock plan has one home.** Step 1 said that a routing section is created for it, and Step 4 sent it to `Project Structure`. A plan with no routing section now gets `Routing & Navigation` when the drift concerns a route, with only that route in it. A header or a payload creates no section.
+- **A new route on a stock plan gets its integration test.** The second clause of Wiring & Navigation could not apply to a plan without a routing section, while the command's own example said that it does.
+- **Outdated `data-model.md` and `contracts/` are reported.** The run names the entry that accepted drift changed and adds one task per file. It never edits these files. `/speckit.implement` reads them, so an outdated one could bring the old shape back into the code.
+- **Accepted `unrequested` code is protected.** An open Convergence task that asks to justify or remove code the team has now accepted is named first in the Next Step. Before, only tasks that traced to an amended entry were found. The report also says how to close such a task so that converge can read the reason.
+- **Unattended runs are defined.** When nobody can answer the approval question, the run writes nothing, prints the questions and the report, and recommends running it again with a person present. The missing answer is not reported as a rejection.
+- Every `Add` row in the Targets table names its section, also when the section is new. The example table no longer contradicts the routing rule.
+- Fixture: new cases M9, M10, N5 to N9, O1 and O2.
+
 ## [1.3.2] - 2027-01-01
 
 Fixes from a two-reviewer pass over v1.3.1 against Spec Kit v1.5.1, and from a review of the release branch. Gaps the same review found in the behaviour on stock plans, `data-model.md`, `contracts/` and unattended runs are registered in the fixture and planned for v1.4.0.
