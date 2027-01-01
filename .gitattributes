@@ -3,3 +3,4 @@
 *.md linguist-language=Markdown
 *.md linguist-documentation=false
 *.sh linguist-vendored
+*.py linguist-vendored

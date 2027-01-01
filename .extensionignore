@@ -19,6 +19,7 @@ assets/
 
 # Local agent and tooling configuration.
 .claude/
+.github/
 .codemie/
 .gitattributes
 
