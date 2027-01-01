@@ -5,6 +5,7 @@ Run with specify-cli installed:  python -m unittest discover -s tests -v
 Set CHECK_LINKS=1 to also request every external README link.
 """
 
+import importlib.util
 import json
 import os
 import re
@@ -39,6 +40,47 @@ INSTALLED = {"extension.yml", "commands", "README.md", "CHANGELOG.md", "LICENSE"
 
 # Spec Kit renders any __SPECKIT_COMMAND_<NAME>__ token, a misspelled one too.
 COMMAND_TOKENS = {"SPECIFY", "PLAN", "TASKS", "IMPLEMENT", "CONVERGE", "RECONCILE_RUN", "ARCHIVE_RUN"}
+
+# The strategy `replace-section` arrived in Spec Kit 1.4.3. The link check runs
+# without Spec Kit, so ask for the package first.
+HAS_SECTIONS = bool(importlib.util.find_spec("specify_cli")
+                    and importlib.util.find_spec("specify_cli.markdown_sections"))
+
+# The anchors of the command's sections, in order. Presets name them in
+# `selector`, so a renamed or removed heading breaks those presets. Change
+# this list only in a major version, together with the table in the README.
+SECTIONS = [
+    "user-input", "input-parsing", "gap-report-contract",
+    "allowed-sources",
+    "setup", "resolve-paths", "load-context",
+    "gap-normalization", "constitution-rules", "existing-markers",
+    "clarify", "withheld-items",
+    "impact-map",
+    "reconciliation", "re-runs", "task-warnings", "missing-sections", "revision-notes",
+    "update-specification", "update-plan", "update-tasks", "design-documents",
+    "sync-impact-report", "next-step",
+    "done-criteria",
+]
+
+PRESET = """\
+schema_version: "1.0"
+preset:
+  id: "section-check"
+  name: "Section check"
+  version: "1.0.0"
+  description: "Replaces one section of the reconcile command"
+  author: "test"
+  license: "MIT"
+requires:
+  speckit_version: ">=1.4.3"
+provides:
+  templates:
+    - type: "command"
+      name: "speckit.reconcile.run"
+      file: "commands/section.md"
+      strategy: "replace-section"
+      selector: "revision-notes"
+"""
 
 
 def run(*args, cwd):
@@ -77,6 +119,41 @@ class ManifestTests(unittest.TestCase):
         tokens = set(re.findall(r"__SPECKIT_COMMAND_(\w+?)__", command))
         self.assertTrue(tokens)
         self.assertLessEqual(tokens, COMMAND_TOKENS)
+
+
+def headings(markdown):
+    """The ATX headings outside fenced blocks, as Spec Kit counts them."""
+    found, fence = [], ""
+    for line in markdown.splitlines():
+        marker = re.match(r" {0,3}(`{3,}|~{3,})(.*)$", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+        elif marker:
+            fence = marker[1]
+        elif heading := re.match(r" {0,3}#{1,6}[ \t]+(.+?)[ \t]*$", line):
+            found.append(heading[1])
+    return found
+
+
+class SectionTests(unittest.TestCase):
+    command = (ROOT / "commands" / "reconcile.md").read_text(encoding="utf-8")
+
+    def test_section_anchors_are_stable(self):
+        names = headings(self.command)
+        for name in names:
+            # Plain words only, so that the anchor follows from the name.
+            self.assertRegex(name, r"^[A-Z][A-Za-z]*(?:[ -][A-Za-z]+)*$")
+        self.assertEqual([name.lower().replace(" ", "-") for name in names], SECTIONS)
+
+    def test_no_reference_uses_a_number(self):
+        numbered = re.findall(r"\b(?:steps?|checks?|rules?) \d|(?<![\d.])\b\d\.\d\b(?![\d.])", self.command, re.IGNORECASE)
+        self.assertEqual(numbered, [])
+
+    def test_readme_lists_every_section(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        listed = re.findall(r"^\| `([a-z-]+)` \|", readme, re.MULTILINE)
+        self.assertEqual(listed, SECTIONS)
 
 
 class InstallTests(unittest.TestCase):
@@ -121,6 +198,34 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(len(used), 2, scripts)
         for path in used:
             self.assertTrue((project / path).is_file(), path)
+
+    @unittest.skipUnless(HAS_SECTIONS,
+                         "this Spec Kit version has no replace-section strategy")
+    def test_preset_replaces_a_section(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project, preset = Path(tmp) / "demo", Path(tmp) / "preset"
+            (preset / "commands").mkdir(parents=True)
+            # One entry per name and type is allowed, so this preset replaces one section.
+            (preset / "preset.yml").write_text(PRESET, encoding="utf-8")
+            (preset / "commands" / "section.md").write_text("The team's own text.\n", encoding="utf-8")
+            self.assertEqual(run(SPECIFY, "init", "demo", "--integration", "claude", "--script", "sh",
+                                 "--ignore-agent-tools", cwd=tmp).returncode, 0)
+            for args in (("extension", "add", "--dev", str(ROOT)), ("preset", "add", "--dev", str(preset))):
+                result = run(SPECIFY, *args, cwd=project)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            _, rendered = self.rendered_command(project)
+            self.assertRegex(rendered, r"(?m)^### Revision Notes\n+The team's own text\.\n+### Update Specification$")
+
+    @unittest.skipUnless(HAS_SECTIONS,
+                         "this Spec Kit version has no replace-section strategy")
+    def test_spec_kit_finds_every_section(self):
+        from specify_cli.markdown_sections import replace_section
+        for anchor in SECTIONS:
+            with self.subTest(anchor=anchor):
+                # Raises when the anchor names no heading, or more than one.
+                changed = replace_section(SectionTests.command, "New text.\n", anchor,
+                                          preset="test", contribution="test", artifact="test")
+                self.assertIn("New text.", changed)
 
     def rendered_command(self, project):
         # Dev installs register symlinks into .specify, so follow links and

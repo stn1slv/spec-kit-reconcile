@@ -92,6 +92,55 @@ Two core commands sit near this one, and the three take their intent from differ
 
 Where a requirement is *changing* rather than drifting, meaning the product decided differently and an existing requirement is now wrong, neither command is the right one. That is a revision, and this command will not revive an entry a revision has already marked `RETIRED` or `SUPERSEDED`. The simple case is covered: a requirement that the team has already dropped, with nothing in its place, can be reported here and is marked `RETIRED`.
 
+## Customizing with a preset
+
+With Spec Kit 1.4.3 or newer, a [preset](https://github.com/github/spec-kit/blob/main/docs/presets/api.md) can replace one section of this command and leave the rest as it is. Use the strategy `replace-section` and name the section by its anchor in `selector`:
+
+```yaml
+provides:
+  templates:
+    - type: "command"
+      name: "speckit.reconcile.run"
+      file: "commands/design-documents.md"
+      strategy: "replace-section"
+      selector: "design-documents"
+```
+
+The file holds the new text without the heading. One preset can replace one section of this command, so use several presets for several sections. These anchors are stable: one is renamed or removed only in a major version, and the changelog says so.
+
+| Anchor | What the section decides |
+|---|---|
+| `user-input` | The input of the command, with the two sections below |
+| `input-parsing` | The feature path, the scope modifiers, and which input is rejected |
+| `gap-report-contract` | What the gap report may and may not ask for |
+| `allowed-sources` | Which files the run may take content from |
+| `setup` | The preparation, with the two sections below |
+| `resolve-paths` | How the run finds the repository, the feature and its files |
+| `load-context` | What is read first, which constitution sentences are rules, and the persistence model |
+| `gap-normalization` | How the report becomes numbered items, with the two sections below |
+| `constitution-rules` | How items are checked against the constitution |
+| `existing-markers` | How markers of other commands are treated, such as `RETIRED` or `**Bugfix**:` |
+| `clarify` | Which questions are asked, and when nobody can answer, with the section below |
+| `withheld-items` | What happens to an item that is not written |
+| `impact-map` | The preview before any edit |
+| `reconciliation` | The rules for every edit, with the eight sections below |
+| `re-runs` | How a second run finds and updates what an earlier run wrote |
+| `task-warnings` | Which open tasks the team is warned about |
+| `missing-sections` | Where a new section goes |
+| `revision-notes` | The note that records a run and its approval |
+| `update-specification` | The edits in `spec.md` |
+| `update-plan` | The edits in `plan.md` |
+| `update-tasks` | The remediation tasks: IDs, phase, paths and the mandatory integration test |
+| `design-documents` | What happens when `data-model.md` or `contracts/` is outdated |
+| `sync-impact-report` | The final report, with the section below |
+| `next-step` | Which command the report recommends next |
+| `done-criteria` | The last check before the report is printed |
+
+- **Replacing a section also replaces the sections inside it.** For example, `reconciliation` takes `re-runs` to `design-documents` with it, so choose the smallest section that holds the rule.
+- **Other sections refer to a section by its name.** Keep what they rely on, for example the **Exact paths** rule in `update-tasks`.
+- **Some sections protect your artifacts.** A replaced `clarify` or `allowed-sources` can remove the approval question or the limit on sources. Review such a preset with care.
+- **Your preset does not receive later corrections to that section.** Compare it with the new text after every update of this extension.
+
 ## Workflow
 
 1.  **Parse the gap report** to determine what drift occurred, rejecting ranges, globs, a second feature, and unknown flags before anything is written.
