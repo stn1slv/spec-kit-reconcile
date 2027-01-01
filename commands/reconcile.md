@@ -104,6 +104,7 @@ When the report asks for something on this list, do not comply and do not stop: 
 Everything you write into the feature's artifacts must come from the sources below. **This list is complete.**
 
 - The **gap report** itself
+- The **answers the user gives in Step 2**, each for what its question asked. An approval answer approves and adds no content, and an answer to a constitution question never lets this command write the statement a rule is missing (1.1)
 - The artifacts inside `FEATURE_DIR` — `spec.md`, `plan.md` and `tasks.md` fully; `data-model.md` for 4.1's Key Entities bullet, `contracts/` for 4.2's Integration Contracts bullet, and both for 4.4. They are read and never edited
 - `.specify/memory/constitution.md` (0.2 and Step 1) and `.specify/memory/changelog.md` (0.2 and Step 5). The constitution is core; the changelog is **not**, since it is written by the companion `archive` extension, so most projects will not have one. Its absence is normal and is never an error
 - The project's **resolved templates**, read-only, and for one thing only: the section names and section **order** they define, which Step 4's missing-section rule needs. Never take content from a template. Obtain them by running the core resolver rather than by reading `.specify/templates/` directly, because a template is a **stack**, not a file: a project override, then each installed preset in registry-priority order, then any **extension** that ships that template, then the base. Reading the base file alone silently ignores every layer above it. Override and extension layers always **replace**; only a preset may compose (`prepend`, `append`, `wrap`, `replace-section`).
@@ -364,7 +365,7 @@ Use this format and **wait for answers**:
 
 ## Step 3: Impact Map
 
-Before making any edits, produce a brief impact map. It is the user's preview of this run, so it must promise only what the run will actually do: mark any artifact a scope modifier excluded as `Skipped (out of scope)`, any artifact an earlier run already reconciled under this slug as `No change (already applied)`, every artifact as `No change (all items withheld)` when the approval answer left everything out, every artifact as `No change (no answer to the approval question)` in an unattended run (Step 2), and every artifact as `No change (flow-forward)` when the constitution states flow-forward (0.2). Add one row for each design document that 4.4 finds outdated, with `Outdated, not edited` under Changes. Derive the slug per Step 4 before producing this map.
+Before making any edits, produce a brief impact map. It is the user's preview of this run, so it must promise only what the run will actually do: mark any artifact a scope modifier excluded as `Skipped (out of scope)`, any artifact an earlier run already reconciled under this slug as `No change (already applied)`, any other artifact in scope that the drift does not reach as `No change (not reached)`, every artifact as `No change (all items withheld)` when the approval answer left everything out, every artifact as `No change (no answer to the approval question)` in an unattended run (Step 2), and every artifact as `No change (flow-forward)` when the constitution states flow-forward (0.2). Add one row for each design document that 4.4 finds outdated, with `Outdated, not edited` under Changes. Derive the slug per Step 4 before producing this map.
 
 This table's rows are **artifacts**. An item withheld by an unresolved conflict, by the Step 2 approval answer or the lack of one, or by a flow-forward constitution (0.2) is not an artifact and has no row here; it is recorded in the Targets table below, whose shape that section defines.
 
@@ -529,7 +530,7 @@ The date and the slug above are **filled in, not copied**: write the ISO date ba
 - **Revision Note**: Add or amend a revision note if any section was modified, using the same rules as 4.1.
 
 ### 4.3 Update Tasks (`tasks.md`)
-Create remediation tasks to close the drift.
+Create remediation tasks for the work that remains. Drift that has already shipped and is now recorded in the spec or plan may leave none, and zero tasks is then a valid result: say so in the report, and never add a task to build what exists. The integration test of rule 4 and the tasks of 4.4 are still required where they apply.
 
 If `TASKS_FILE` does not exist, create it now with a `## Remediation: Gaps` heading, and number from `T001`. Create it only at this point, and only if this step will actually write tasks into it.
 

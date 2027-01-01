@@ -15,6 +15,7 @@ Closes the four gaps that v1.3.2 registered in the fixture.
 - **Accepted `unrequested` code is protected.** An open Convergence task that asks to justify or remove code the team has now accepted is named first in the Next Step. Before, only tasks that traced to an amended entry were found. The report also says how to close such a task so that converge can read the reason.
 - **Unattended runs are defined.** When nobody can answer the approval question, the run writes nothing, prints the questions and the report, and recommends running it again with a person present. The missing answer is not reported as a rejection.
 - Every `Add` row in the Targets table names its section, also when the section is new. The example table no longer contradicts the routing rule.
+- Three points that were unclear in several fixture rounds are now stated: the user's Step 2 answers are an allowed source, an artifact the drift does not reach is shown as `No change (not reached)`, and shipped drift may need no task.
 - Fixture: new cases M9, M10, N5 to N9, O1 and O2.
 
 ## [1.3.2] - 2027-01-01
