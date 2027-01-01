@@ -5,6 +5,34 @@ All notable changes to the Reconcile extension will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2027-01-01
+
+Gives the sections of the command stable names, makes the text a third shorter, and settles rules that two runs could read differently.
+
+### Breaking changes
+
+- **Every section of the command has a new heading, without a number.** `## Step 2: Clarify (At Most Once; Max 5 Questions)` is now `## Clarify`. A preset that uses `replace-section` with an old anchor no longer finds its section and needs the new anchor. The README lists all of them under "Customizing with a preset". From now on, an anchor is renamed or removed only in a major version.
+- **The run asks for a missing route path.** When the report concerns a route and neither the report nor an artifact of the feature names its path, the run asks for it in one question. Before, it only wrote the `NEEDS CLARIFICATION` marker, which now stands only when the answer names no path. Scripted answers need an entry for this question.
+- **A requirement that the team no longer wants is marked, not reworded.** When nothing replaces it, the entry keeps its ID and its text and gains `**RETIRED**` with the reason from the report. When only a part of the entry goes, the text is amended as before.
+
+### Changed
+
+- **The command text is shorter**: 11,310 words instead of 17,361. Each rule stands once, in the section that owns it, and the other sections refer to it by name.
+- **A similar gap in another place is a new drift** with its own slug. Before, a run could reuse the slug of an earlier gap in the same component and then give advice about the wrong task.
+- **An unreachable screen adds exactly one requirement** when the spec does not say that users can open it. No user story is made up.
+- **One missing value is asked for once.** A retention period that a constitution rule requires no longer leads to a second question. An obligation that an open task of an earlier run already covers is not asked again.
+- **The limit of three `NEEDS CLARIFICATION` markers does not count route paths**, so it never leads to an invented path.
+- **A rule that forbids amending a completed feature applies only to a completed one.** The command now says when a feature is completed: its status says so, the changelog has an entry for it, or all its tasks are done.
+- **`/speckit.plan` is recommended when the run changed the plan's `Summary` or `Technical Context`**, instead of after a "significant" update.
+- **When the repository contradicts the report**, the report still decides what is written. The run names the contradiction and tells the team to check the code before it closes a task.
+- **The Next Step names the other open tasks** that implement would carry out too.
+- New tasks continue in the ID block of an existing `## Remediation: Gaps` section.
+
+### Tests
+
+- New checks protect the section anchors, reject references by number, compare the README with the command, and replace a section through a real preset on Spec Kit 1.4.3 or newer.
+- Fixture: new case groups Q (Q1 to Q9) and S (S1), and traps R70 to R82. All cases ran on the final text of the command.
+
 ## [1.5.0] - 2027-01-01
 
 Makes re-runs and the Next Step reliable.

@@ -1,4 +1,4 @@
-# Baseline: v2.0.0 (in progress)
+# Baseline: v2.0.0
 
 Stage 1 (rounds 1 and 2) ran against `8d1c7fb` and `18f6c53`. Stage 2 (rounds 3 to 5) ran against `2fc8096`, `1e15076` and `26e78a2`. Stage 3 (round 6, all cases) ran against `3914a8f`.
 
@@ -139,7 +139,7 @@ To test `RETIRED` on this text as well, P8 ran again on the end state of P1 from
 ### Open after stage 3
 
 - **How many items a report holds** still differs between runs, for example in N2, N5 and P3. It changes the counts and not the files.
-- **The Sync Impact Map has no exact label** for a `tasks.md` with an open task that only gets a warning (M4, P8, Q4), or for an artifact with both applied and withheld items (P6).
+- **The labels of the Sync Impact Map** are defined for a `tasks.md` with an open task that only gets a warning, and for an artifact with both applied and withheld items. Four runners (M4, P6, P8, Q4) still named them as unclear. The runs wrote the right files.
 - **An existing integration test** (A, Q8): the report says that tests exist, and the rule still asks for a task. Q8 wrote the task and told the team to check the code before implement.
 - **M11** names converge together with implement in its warning, although it recommends neither before the next run.
 - **13 runners ran `git log`**, mostly as part of a first look at the project. They said so and used nothing from it.

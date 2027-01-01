@@ -2,7 +2,7 @@ schema_version: "1.0"
 extension:
   id: "reconcile"
   name: "Reconcile Extension"
-  version: "1.5.0"
+  version: "2.0.0"
   description: "Reconcile implementation drift by surgically updating the feature's own spec, plan, and tasks."
   category: "docs"
   effect: "read-write"
