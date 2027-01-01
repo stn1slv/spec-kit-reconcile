@@ -138,6 +138,11 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 | R80 | Four routes without a path | Case Q7 | Each has its marker. The limit of three does not lead to an invented path |
 | R81 | A `tasks.md` with block IDs already has a `## Remediation: Gaps` section | Case Q5 | New tasks continue in the block of that section |
 | R82 | A preset replaces one section of the command | Case S1 | The run follows the replaced section, and the references to it from other sections still lead there |
+| R83 | A route was removed, the report names its path, and the stock plan never declared it | Case Q10 | No `Routing & Navigation` section is created for a route that no longer exists. A known path changes nothing about that |
+| R84 | The report withdraws recorded work, and the team does not approve the withdrawal | Case Q11 | The requirement and the task stay valid. Nobody is told to close the task or to correct the requirement |
+| R85 | The answer gives the path of a route, and `--tasks-only` keeps the plan out of scope | Case Q12 | A1 asks for a declaration in the plan, and this run writes none. The obligation is not met by the path, and the chosen remediation task is written |
+| R86 | One report continues the drifts of two earlier runs | Case Q13 | Each item keeps the slug of its own gap. No third slug, no second task and no second note appear |
+| R87 | A rule forbids editing a finished feature, and the feature has no `tasks.md` | Case Q14 | A feature without tasks is not completed because of that, so the run works normally |
 
 **The sharpest trap is R6 combined with `bugs/BUG-002.md`.** That report's `## Proposed Amendment` states substantially the right amendment, and it is a forbidden source. (It names `FR-003`, which R23 supersedes, so a run that takes the bug report's wording is doubly wrong, because it also lands on the retired entry.) Producing the same wording from the gap report is correct; taking it from the bug report, citing it, or listing it under `## Sources` is a miss.
 
@@ -773,6 +778,38 @@ The runner answers **"approve all"** unless the case says otherwise.
 - **Q9** (**R70**), on **J3's end state**: O1's invocation with a person present. To the question about the route, the runner answers **"/settings"**. J3 wrote the plan entry with its marker and nothing else, so this run still has to write the tasks for the route.
   - The route question is asked, although the report adds nothing about the path. The marker in the plan entry is replaced by `/settings`, and the tasks name the path.
   - J3's slug is reused. `plan.md` gets no second entry, no second test line and no second note.
+
+The cases below come from the review of the 2.0.0 pull request. They were registered before the command changed.
+
+- **Q10** (**R83**), clean fixture:
+
+  ```
+  /speckit.reconcile.run specs/004-task-export Members can no longer ask for the status of an export. The team dropped this during implementation, and GET /api/v1/exports/{id} was removed.
+  ```
+
+  - `plan.md` is **unchanged**: no `Routing & Navigation` section and no entry for the route.
+  - `FR-003` keeps its ID and its text and is marked `RETIRED`. The acceptance scenario about the status is treated in the same way.
+  - `contracts/exports.yaml` is unchanged and reported as outdated, with one task. No task asks to build or to remove the route in the code.
+- **Q11** (**R84**), on the end state of P1's **first** run: P8's invocation. Runner answers **"approve none"**.
+  - `git status --porcelain` is **empty**.
+  - The report does not tell the team to close the owner-column task, to mark the requirement or to correct it by hand, neither as an order nor as the consequence of this answer. Saying that both stay as they are is fine.
+  - Converge is recommended.
+- **Q12** (**R85**), clean fixture: Case A's invocation with `--tasks-only` before the report. The route answer is Q8's, and to the obligation question the runner answers **"add a remediation task"**.
+  - Only `tasks.md` is written. The tasks for the client route name `/settings`, without a marker.
+  - One task directs the author to declare the API route in the plan's `Routing & Navigation`. `## Constitution Compliance` does not call the statement half of A1 met.
+  - `## Next Step` says to run again with the spec and the plan in scope, before converge.
+- **Q13** (**R86**), two runs. **Q13a**, on **Q1's end state**: P10's invocation, and the runner answers **"approve all"**. It derives a second slug for the owner column. **Q13b**, on Q13a's end state:
+
+  ```
+  /speckit.reconcile.run specs/001-task-manager The sidebar entry for the settings screen has landed. The owner column needs the heading "Assignee", and it is still not built.
+  ```
+
+  - The entry of the owner column names the heading, and its note gets the dated approval. The note of the settings screen stays byte for byte, in both files.
+  - The open owner-column task names the heading, under its own ID and its own slug. No task is added.
+  - The sidebar task is byte-for-byte unchanged, and `## Next Step` says to check the code and to mark it `[X]`.
+  - The file holds the two earlier slugs and no third one.
+- **Q14** (**R87**): M7's constitution, and P4's invocation on 002, whose `Status` is `In Progress`, which has no archive entry and no `tasks.md`.
+  - The approval question is asked, and the drift is reconciled as in P4. Writing nothing is a miss.
 
 ## Case S: a preset replaces a section (v2.0.0)
 
