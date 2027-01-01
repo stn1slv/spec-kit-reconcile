@@ -1,0 +1,40 @@
+openapi: 3.1.0
+info:
+  title: Task Export API
+  version: 1.0.0
+paths:
+  /api/v1/exports:
+    post:
+      summary: Request an export of the caller's tasks
+      responses:
+        "202":
+          description: Export queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExportJob"
+  /api/v1/exports/{id}:
+    get:
+      summary: Get the status of an export, or the file when it is finished
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Export status or file
+components:
+  schemas:
+    ExportJob:
+      type: object
+      required: [id, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [queued, running, finished, failed]

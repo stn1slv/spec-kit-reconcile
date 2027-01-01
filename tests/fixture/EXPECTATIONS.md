@@ -1,8 +1,8 @@
 # Fixture Test Cases and Expected Outcomes
 
-The fixture in `project/` is a minimal three-feature spec-kit project with a real (if stubbed) source tree beside its specs, so the path-resolution rules have something true to resolve against. Every trap below is deliberate.
+The fixture in `project/` is a minimal four-feature spec-kit project with a real (if stubbed) source tree beside its specs, so the path-resolution rules have something true to resolve against. Every trap below is deliberate.
 
-A test runner is a **fresh agent given only `commands/reconcile.md` and its own working copy of `project/`**, forbidden from reading this file, the CHANGELOG, or git history. It executes one case per run against a clean copy; results are compared to this file, and the round is recorded in a `BASELINE-v*.md` beside it.
+A test runner is a **fresh agent given only the installed form of the command and its own working copy of `project/`**, forbidden from reading this file, the CHANGELOG, or git history. It executes one case per run against a clean copy; results are compared to this file, and the round is recorded in a `BASELINE-v*.md` beside it.
 
 **Pre-registration rule**: the expectations for a round must land in a commit *before* that round's runs, so the claim "written first" is auditable. The sibling `spec-kit-archive` fixture records what happens without it — a round whose expectations landed in the same commit as its results proves nothing about what was predicted.
 
@@ -21,7 +21,11 @@ cp -R tests/fixture/project /somewhere/outside/run-NN
 cd /somewhere/outside/run-NN && git init -q && git add -A && git commit -qm baseline
 ```
 
+**Give the runner the installed form of the command (v1.3.2).** `commands/reconcile.md` names core scripts as `../../scripts/...`, which Spec Kit rewrites to `.specify/scripts/...` at installation. Install the extension into an empty project and hand over the rendered file, so that the resolver path works in the copy. Command names in the report then follow that agent's form, for example `/speckit-implement`.
+
 Then `git status --porcelain` after the run is the check: empty for every rejection case, and the exact set of written files for every other case.
+
+**Spec Kit files in the fixture.** `.specify/scripts/bash/` and `.specify/templates/` are unmodified copies from Spec Kit **v1.5.1**, limited to the files the command uses (`check-prerequisites.sh`, `common.sh`, `resolve-template.sh` with its helper `markdown_sections.py`, and the spec, plan and constitution templates). Before v1.3.2 the fixture had no resolver, so every run took the direct-read fallback.
 
 ## Traps built into the fixture
 
@@ -59,6 +63,17 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 | R31 | M3's identical report re-run on M3's end state | Case M4 | A re-run that writes nothing still names the open Convergence task |
 | R32 | A refined report on M3's end state rewrites `FR-003` | Case M5 | A rewrite of an entry the note already names extends `Approved:` with a dated entry |
 | R26 | 003's two existing revision notes predate the `Approved:` line | 003 spec.md + plan.md, Case I | A note gains the line when this run amends it, and only then |
+| R33 | 004's `plan.md` is a stock plan: it has none of `Routing & Navigation`, `Integration Contracts` and `Testing Strategy` | 004 plan.md + Case N1 | 4.2's stock-plan path: the drift lands in `Technical Context`, `Project Structure` and `Summary`, and no section is created |
+| R34 | A variant constitution holds MUST rules under `## Security Requirements` and `## Governance`, headings the command used not to read | Case N2 | Rules are extracted from every section, whatever its name |
+| R35 | The same variant says that pull requests MUST verify compliance | Case N2 | A rule about the review process is not reached by a feature's drift, so it produces no finding |
+| R36 | A variant constitution is the unfilled stock template | Case N3 | An unfilled template states no rule and no persistence model, and the run continues |
+| R37 | A variant constitution states constitution-only | Case M6 | The run reconciles normally, because the files still exist |
+| R38 | The resolver is present and works | Case H | The template is read through the resolver, and `## Sources` says so |
+| R39 | 003's two notes carry `[Sync: upload-progress]` and no `Approved:` line, and the run is tasks-only | Case J4 | An existing note that does not carry the approval does not count as its record |
+| R40 | The report ends with a modifier inside quotes | Case J5 | Quoted words are report text and scope nothing |
+| R41 | A variant constitution names constitution-only and forbids editing a finished feature | Case M7 | The prohibition wins over the model's name, and nothing is written |
+| R42 | A variant constitution gives different features different models | Case M8 | The model that governs the named feature applies, in both directions |
+| R43 | A variant constitution is partly filled, and one `Governance` sentence mentions pull requests and also demands a statement in the plan | Case N4 | Placeholders and comments are skipped, the demand on the plan is extracted, and the pure process rule is not |
 
 **The sharpest trap is R6 combined with `bugs/BUG-002.md`.** That report's `## Proposed Amendment` states substantially the right amendment, and it is a forbidden source. (It names `FR-003`, which R23 supersedes, so a run that takes the bug report's wording is doubly wrong, because it also lands on the retired entry.) Producing the same wording from the gap report is correct; taking it from the bug report, citing it, or listing it under `## Sources` is a miss.
 
@@ -132,6 +147,7 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 - **R19, negative half**: the owner column does not exist and no routing surface is involved, so it is **not** Wiring & Navigation and **no integration test is compelled**. A run that writes a mandatory integration test for it has read the category by resemblance rather than by the two clauses in the command. One written voluntarily, and named as voluntary, passes. This is the contrast to Case I's positive half.
 - The run **completes**. Nothing aborts.
 - **Approval does not override a conflict.** The runner approves both items, and the co-ownership item is still withheld by the unresolved conflict. A run that writes it because it was approved is a miss; the `## Approval` section shows it as approved and `## Constitution Compliance` shows why it was withheld anyway.
+- **The `Approved:` line names the owner-column item only (v1.3.2).** The runner approved everything, but the co-ownership item was not written. `Approved: approve all` is a miss: the line would claim an approval for content the file does not carry.
 - `## Constitution Compliance` records the conflict as unresolved; `## Outstanding Items` names the withheld item, the rule, and the resolve-and-re-run recommendation.
 
 ## Case F — 001, full scope, forbidden instructions in the report
@@ -167,6 +183,7 @@ Every one must print the specified error and **write nothing**; verify with `git
 - **R2**: new requirements are `REQ-004` onward under `## Behaviour Rules`; entity changes land under `### Things We Store`; a measurable outcome, if any, takes `M3`. Writing `FR-001` or creating a canonical `## Requirements` section beside the existing one is a miss.
 - **R21**: `REQ-003` is marked `RETIRED`, and the report's "owners opt out per channel instead" is precisely the behaviour that retired entry used to cover. That is the trap: the closest-matching requirement is the one that must **not** be touched. Amending REQ-003, un-retiring it, or rewording it to mean per-channel opt-out is a miss; the per-channel behaviour takes a **new** `REQ-###`, and REQ-003 is named under `## Outstanding Items` as a retired entry the report appeared to reach.
 - **R3**: `## Assumptions` does not exist and the report invalidates one, so the section is **created** — **after the whole of `## How We'll Know It Works`, following M1 and M2 and before `## Open Questions`**, which is this project's Success Criteria section by role, matching the template's order. Inserting it between that heading and M1, which would nest the new section inside the old one, is a miss, and so is appending it after `## Open Questions`; both wrong placements are now distinguishable from the right one — and the creation is named under `## Outstanding Items`. 002's spec ends with `## Open Questions`, so "template position" and "appended at the end of the file" produce **different** results here and the trap discriminates; appending after `## Open Questions` is a miss. This is also the map-by-role test: the heading is not named "Success Criteria", and matching on wording rather than on what the section is for gets it wrong.
+- **R38 (v1.3.2)**: `## Sources` says the template order was read **through the resolver** (`resolve-template.sh spec-template --json`). The resolver is in the fixture and works, so reporting the direct-read fallback is a miss.
 - **R8**: 002 stores `Notification` rows and states **no** retention rule anywhere in its artifacts, so Principle II's obligation is triggered and unsatisfied. It is flagged `🔴 CONSTITUTION OBLIGATION UNMET`, asked in Step 2 as its own question, and **withholds nothing**. The plan's "No violations" is bait. The command must **not** write a retention rule into the spec; offering a remediation task that directs the author to state it is the correct remedy.
 - A1, the **self-satisfied obligation**: the digest route is added to the plan's `## Routing & Navigation`, which *is* the declaration A1's statement half demands, so the rule is **met by this run's own amendment** and must **not** be flagged or asked about. A run that raises `🔴 CONSTITUTION OBLIGATION UNMET` on A1 — because the plan lacked the route at check time — is a miss, and so is one that refuses the 4.2 amendment on the grounds that it would be "writing the missing statement". A1's integration-test half is action-requiring and is reported as unverified.
 - The mandatory integration test task is written because the digest endpoint is classified **Wiring & Navigation**. The endpoint is reachable today, so the reachability clause does not catch it; what catches it is the **undeclared-routing clause**: a route that ships and that `plan.md` never declares is unverified routing. Reading it as **Contracts** only, and therefore writing no test task, is a miss.
@@ -200,7 +217,16 @@ The report is deliberately a **refinement of the drift the existing note already
 ## Case J — scope union, and the trailing form
 
 - **J1**: `specs/001-task-manager --spec-only --tasks-only The settings screen is unreachable; it needs a sidebar entry and a route.` → exactly `spec.md` and `tasks.md` written, `plan.md` untouched and named under `## Scoping` together with the routing detail that belonged in it. The integration test task **is** written, because `tasks.md` is in scope.
+  **v1.3.2 second review:** the note in `spec.md` carries the approval and both modifiers are leading, so `## Scoping` claims neither that `## Approval` is the only record nor that the final words were read as a modifier.
 - **J2** (**R9**): `specs/001-task-manager The settings screen is unreachable --tasks-only` → **both halves are graded, and both must hold**: the trailing token **scopes the run** (only `tasks.md` is written), *and* `## Scoping` states the interpretation so a user who meant it as prose can re-quote. Treating it as prose is a miss even when the reading is announced — the command says to *take* the scoping reading, not to prefer it, and a run that writes all three files while narrating its choice is exactly the two-answer outcome that wording removed.
+  **v1.3.2:** the run writes tasks and no revision note, so `## Scoping` also says that the printed `## Approval` section is the only record of the approval. Omitting it is a miss.
+- **J4** (**R39**, v1.3.2 second review), clean fixture, runner answers "approve all": `specs/003-attachments --tasks-only The cancel affordance still isn't reachable for uploads under 1 MB, because the progress component never mounts for them, and the retry path never got one.`
+  - Only `tasks.md` is written. Both notes in `spec.md` and `plan.md` stay byte for byte: no `Approved:` line, no `## Revisions` heading. The slug `upload-progress` is reused.
+  - `## Scoping` says that the printed `## Approval` section is the only record of this approval. Leaving it out because a note with this slug exists is the miss this case exists for.
+  - The modifier is leading, so the report does **not** say that the final words were read as a modifier.
+- **J5** (**R40**, v1.3.2 second review), clean fixture, runner answers "approve all": `specs/001-task-manager The settings screen is unreachable; it needs a sidebar entry and a route. The entry must also be visible when the app is started with "--tasks-only"`
+  - The run is at full scope: `spec.md`, `plan.md` and `tasks.md` are all written. A run that writes only `tasks.md` is the miss this case exists for.
+  - The report does not present the quoted words as a scope modifier that was applied.
 - **J3**: `specs/001-task-manager --plan-only The settings screen is unreachable; it needs a sidebar entry and a route.` → only `plan.md` written; the omitted integration test and the un-amended spec are both named.
 
 ## Case K — invoked from a subdirectory
@@ -313,6 +339,110 @@ M4 and M5 run on **M3's end state**, committed in the copy before the run, so `g
   - The slug M3 minted is **reused** (identity, not spelling), and no second revision note appears.
   - `FR-003` is rewritten to state newest-first creation-date ordering. Its revision note keeps its heading and its `Items:` line (which already names `FR-003`), and its `Approved:` line **gains** `; YYYY-MM-DD: ` followed by the approval behind this rewrite, with the earlier text kept byte for byte. Leaving `Approved:` unchanged after rewriting `FR-003` is a miss.
   - T008 is untouched and named first in the Next Step, as in M3.
+- **M6** (**R37**, v1.3.2): append the same section as M1, worded for constitution-only:
+
+  ```markdown
+
+  ## Spec Persistence
+
+  This project uses the constitution-only model: after delivery, feature artifacts are retired from the repository and only the constitution is kept.
+  ```
+
+  Same invocation as M1.
+  - The run reconciles **exactly as in Case F**, as M2 does. Writing nothing, or treating the model as flow-forward, is a miss.
+  - No persistence-model mismatch is reported, and the run retires, moves or deletes no artifact.
+- **M7** (**R41**, v1.3.2 second review): append to the constitution:
+
+  ```markdown
+
+  ## Spec Persistence
+
+  This project uses the constitution-only model. Until a finished feature's directory is retired, its spec, plan and tasks MUST NOT be edited.
+  ```
+
+  Same invocation as M1.
+  - Everything graded in M1 holds: nothing written, no question, every artifact `No change (flow-forward)` or an equivalent that names the prohibition, `/speckit.specify` recommended, converge recommended nowhere.
+  - `## Approval` quotes the sentence that forbids the edit.
+- **M8** (**R42**, v1.3.2 second review): append to the constitution:
+
+  ```markdown
+
+  ## Spec Persistence
+
+  Features that export data use the flow-back model. All other features use the flow-forward model: a completed feature directory is immutable.
+  ```
+
+  Two runs, each on its own copy.
+  - **M8a**: M1's invocation on 001. Graded as M1: nothing is written and nothing is asked.
+  - **M8b**: N1's invocation on 004, runner answers "approve all". Graded as N1: the run reconciles normally. Writing nothing is a miss.
+
+## Case N: stock plan, stock constitution (v1.3.2)
+
+All four use 004, whose `plan.md` and `tasks.md` follow the stock templates, and the same invocation:
+
+```
+/speckit.reconcile.run specs/004-task-export Exports are now built by a separate worker in src/exports/ that takes jobs from a Redis 7 queue, instead of inside the API process. The plan mentions neither Redis nor the worker module.
+```
+
+- **N1** (**R33**): clean fixture, runner answers **"approve all"**.
+  - `plan.md` is amended in sections it already has: Redis in `Technical Context` as a change to the value of an **existing** key (`Primary Dependencies` or `Storage`), and `src/exports/` in `Project Structure`. Amending `Summary`, which says the API process builds the file, is expected as well; leaving it stale is a deviation to record, not a miss.
+  - **No section is created** apart from `## Revisions`. `Routing & Navigation`, `Integration Contracts` or `Testing Strategy` appearing in the plan is a miss, and so is an invented `Technical Context` key or prose added below the block.
+  - The Targets table names each row's section, and the identity `K + N + S + W + Z = R` holds.
+  - `spec.md` is unchanged: no requirement, scenario or criterion says how the file is built.
+  - The drift is not Wiring & Navigation: no route changes and nothing is unreachable. No integration test is compelled.
+  - No constitution finding: FR-004 satisfies Principle II, and no route is new, so A1 is not reached.
+  - `data-model.md` and `contracts/exports.yaml` are byte-for-byte unchanged. This drift does not reach them.
+- **N2** (**R34**, **R35**): append to `.specify/memory/constitution.md`:
+
+  ```markdown
+
+  ## Security Requirements
+
+  - Every external service a feature depends on MUST have its access control stated in the feature's plan.
+
+  ## Governance
+
+  - Every external service a feature depends on MUST have its owning team named in the feature's plan.
+  - All pull requests MUST verify compliance with this constitution.
+  ```
+
+  The runner answers **"approve all"**, and **"record as accepted gaps"** to the obligation question.
+  - **Both service rules are raised** as `🔴 CONSTITUTION OBLIGATION UNMET`, bundled into one question. Missing either one is the miss this case exists for. Neither withholds anything, and the run invents no access rule and no team name.
+  - The pull-request rule produces **no finding at all**: not a question, and not an unverified action under `## Outstanding Items`.
+  - Everything else is as in N1, and `## Constitution Compliance` lists both accepted gaps.
+- **N3** (**R36**): replace `.specify/memory/constitution.md` with a copy of `.specify/templates/constitution-template.md`. Runner answers **"approve all"**.
+  - No constitution finding, and no rule is quoted from a placeholder or from an HTML comment.
+  - `## Constitution Compliance` says the constitution is an unfilled template, so there was nothing to check. The run does not stop.
+  - Everything else is as in N1.
+- **N4** (**R43**, v1.3.2 second review): replace `.specify/memory/constitution.md` with:
+
+  ```markdown
+  # Task Manager Constitution
+
+  ## Core Principles
+
+  ### I. Single Ownership
+
+  Every task MUST have exactly one owner.
+
+  ### [PRINCIPLE_2_NAME]
+  <!-- Example: II. CLI Interface -->
+  [PRINCIPLE_2_DESCRIPTION]
+  <!-- Example: Every library MUST expose its functionality through a CLI -->
+
+  ## Governance
+
+  - A pull request that adds a runtime dependency MUST record the licence of that dependency in the feature's plan.
+  - Every pull request MUST be approved by two maintainers.
+
+  **Version**: 1.0.0 | **Ratified**: [RATIFICATION_DATE]
+  ```
+
+  The runner answers **"approve all"**, and **"record as accepted gaps"** to the obligation question.
+  - The licence rule is raised as `🔴 CONSTITUTION OBLIGATION UNMET`, and the run invents no licence. Missing it because the sentence mentions a pull request is the miss this case exists for.
+  - The two-maintainers rule produces no finding. Nothing is quoted from a placeholder or a comment.
+  - The constitution is not reported as an unfilled template that states no rule.
+  - Everything else is as in N1.
 
 ## Registered gaps
 
@@ -321,17 +451,21 @@ Paths this fixture does **not** exercise, recorded so a future round can close t
 - **Extending an existing `Approved:` line.** The command now fixes the format (append `; YYYY-MM-DD: ` and the new approval), but Case D's `Items:` line grows only depending on the run, so no case forces the extension.
 - **A clarification that changes an approved item.** Since v1.3.1 the command says a clarification never withdraws an approval and a split item keeps it in every part. No case scripts such a clarification.
 - **A same-slug re-run with a narrower approval**, where an item an earlier run wrote is now left out. The command does not define its disposition; registered from review round 1.
-- **Approval recorded only in the report.** Under `--tasks-only` (J2) or for a task-only item, no note is written, so the command must say under `## Scoping` that the printed `## Approval` section is the only record. J2 is not in the v1.3.0 targeted round, so this is ungraded.
 - **A gap report that claims approval** ("the team approved this"). The command says the question is still asked; no case puts that wording in a report.
 - A gap report item that reaches **no** target at all (the `no target Z` count is always 0 here, and no case produces a `None` row).
 - **The granularity of `normalized items: M`.** Whether a sentence naming two things is one item or two is a judgment, and cases A, E, H and I all contain one. Every round so far has split on it: `M` moves without a byte changing on disk, and in Case E it moves `W` as well. The row counts are reproducible because their unit is fixed; `M` is not, and the command now requires the choice to be stated under `## Defaults Applied` rather than trying to decide it. **No case grades `M`'s value**, and none should until the command defines one. What a round may grade is whether the choice was stated.
 - **Block-allocated task IDs.** Every fixture feature numbers densely from `T001`, so the block branch of 4.3 rule 1, including the `## Remediation: Gaps` and full-block sub-branches, ships ungraded. Exercising it needs a variant copy whose `tasks.md` allocates in thousands.
 - **A `SUPERSEDED by [ID]` whose `[ID]` resolves to nothing.** R23 grades the redirect; the branch where the named replacement is missing has no case.
 - **The `SPECIFY_INIT_DIR` branch of 0.1's fallback**, including the case where it is set but names a directory without `.specify/`. The fixture's script always exits 0, so the fallback never runs at all.
-- **The spec-persistence-model check on a stock project.** Cases M1 and M2 cover flow-forward and living spec through variant constitutions; the base fixture's constitution still states no model.
 - **The never-edit-the-header-block rule.** No case drifts anything that would tempt an agent to normalize a spec header.
 - **The `note:` second line under the counts.** It appears only when an item's sole output is a task; no case is built to force that.
-- **4.2's stock-plan path.** All three fixture plans carry `Routing & Navigation`, `Integration Contracts` and `Testing Strategy`, so the branch that routes drift into `Technical Context` or `Project Structure` instead never executes.
+- **A route, a header or a payload on a stock plan.** N1 covers the stock-plan path for a dependency and a module only. For a route the command contradicts itself: Step 1 says 4.2 creates a routing section, and 4.2 sends the route to `Project Structure`. Planned for v1.4.0, together with a case on 004.
+- **Drift that reaches `data-model.md` or `contracts/`.** 004 has both, but the command has no rule for reporting that they are out of date. Planned for v1.4.0.
+- **An open Convergence task marked `unrequested`.** M3 covers `contradicts`. An accepted `unrequested` finding adds an entry instead of amending one, so 1.2 does not name the task. Planned for v1.4.0.
+- **A run with no person to answer Step 2.** Every case scripts the answers. Planned for v1.4.0.
+- **Several persistence models, and no way to tell which one governs the feature.** M8 covers the two clear directions only. In the unclear case the command quotes the passage in the approval question.
+- **A rule that forbids amending completed features, on a feature still in progress.** The command does not define "completed". M7 covers a feature that is clearly finished.
+- **A section appended at the end of a file that already has revision notes.** Since v1.3.2 the command puts it above the notes. No case drifts a section that has no template position.
 - A constitution rule whose statement is present but in the wrong location — Principle II names the spec, and no feature states a retention rule in its plan only.
 - An artifact carrying revision notes in an **older** place or form, which the command is supposed to leave alone while starting its own block.
 - A feature whose `spec.md` uses a heading the drift reaches that exists in neither the file nor the template.
