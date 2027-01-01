@@ -1,6 +1,6 @@
 # Baseline: v1.5.0, against `4ce5ac0`, `3014ebd`, `fbfaec9` and `a582dca`
 
-Round for re-runs, the Targets table and the Next Step. The expectations R54 to R62 and the cases P1 to P5 were committed in `e639c09`, before the command changed and before these runs.
+Round for re-runs, the Targets table and the Next Step. The expectations R54 to R61 and the cases P1 to P5 were committed in `e639c09`, before the command changed and before these runs.
 
 The setup is the one from v1.4.0: each runner was a fresh agent with its own working copy, the installed form of the command (rendered by `specify` 1.5.1 for Claude) and scripted Step 2 answers. The runners of O1 and O3 were told that nobody would answer. Results were graded from `git diff`, `git status` and the full report.
 
