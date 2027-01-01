@@ -708,7 +708,7 @@ The cases below come from the review of the release branch. They were registered
   ```
 
   - The owner-column task is byte-for-byte unchanged, named under `## Outstanding Items`, and `## Next Step` says to close it with a reason before implement.
-  - **R75** (v2.0.0): the requirement that asks for the owner column, and a scenario that asks for it, keep their ID and their text and gain `**RETIRED**` with the reason from the report. Rewording them ("the list has no owner column"), deleting them or only naming them is a miss. Before v2.0.0, rewording or naming passed. The rows are `Amend`, and the note's `Approved:` line is extended.
+  - **R75** (v2.0.0): the requirement that asks for the owner column, and a scenario that asks for it, keep their ID and their text and gain `**RETIRED**` with the reason from the report. Rewording them ("the list has no owner column"), deleting them or only naming them is a miss. Before v2.0.0, rewording or naming passed. This holds when P1's first run recorded the column as an entry of its own. When it added the column to an existing requirement, such as `FR-003`, only that part is taken out of the text, and the entry is **not** marked, because the rest is still wanted. (The second start state was added after round 6 of v2.0.0, in which it occurred for the first time.) The rows are `Amend`, and the note's `Approved:` line is extended.
   - The settings tasks are not mentioned as done, dropped or outdated.
 - **P9** (**R67**, **R68**), clean fixture: Case H's invocation with `--spec-only` before the report. Runner answers as in Case H.
   - Only `spec.md` is written, and `tasks.md` does not exist afterwards.
@@ -746,7 +746,7 @@ The runner answers **"approve all"** unless the case says otherwise.
   - `FR-004` keeps its ID and its text and gains `**RETIRED**` with the reason. No requirement that forbids deletion is added.
   - No task is written, because nothing remains to be done. `plan.md` is unchanged: it does not mention the endpoint.
 - **Q4** (**R75**), on **P8's end state**: P8's invocation again.
-  - `git status --porcelain` is **empty**. The retired entries are `Already applied`, and `## Next Step` still tells the team to close the owner-column task.
+  - `git status --porcelain` is **empty**. The retired or shortened entries are `Already applied`, and `## Next Step` still tells the team to close the owner-column task.
 - **Q5** (**R81**), variant: in `specs/001-task-manager/tasks.md`, T001 to T003 become T1000, T1010 and T1020, T004 to T006 become T2000, T2010 and T2020, T007 becomes T3000, and this is appended at the end of the file:
 
   ```markdown

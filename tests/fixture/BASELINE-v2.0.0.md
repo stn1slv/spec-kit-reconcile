@@ -1,6 +1,6 @@
 # Baseline: v2.0.0 (in progress)
 
-Stage 1 (rounds 1 and 2) ran against `8d1c7fb` and `18f6c53`. Stage 2 (rounds 3 to 5) ran against `2fc8096`, `1e15076` and `26e78a2`.
+Stage 1 (rounds 1 and 2) ran against `8d1c7fb` and `18f6c53`. Stage 2 (rounds 3 to 5) ran against `2fc8096`, `1e15076` and `26e78a2`. Stage 3 (round 6, all cases) ran against `3914a8f`.
 
 ## Stage 1: a shorter text
 
@@ -93,7 +93,7 @@ C, J1, O1, P2, P3, Q4 and Q9 ran, and all pass. C asked no route question, and Q
 ### Coverage of stage 2
 
 - One sentence was added after round 5: a path in the answer also replaces the marker in an entry of an earlier run. Q9 already did this without the sentence.
-- Not repeated in stage 2: G1 to G7, L2, M1, M3 to M5, M8 to M11, N3, N4, N6, O2, O3, P4 and P5. Their rules did not change, but the text around them did. A round of all cases on the final text is planned before the release.
+- Not repeated in stage 2: G1 to G7, L2, M1, M3 to M5, M8 to M11, N3, N4, N6, O2, O3, P4 and P5. Their rules did not change, but the text around them did. Round 6 covers all of them.
 - Most cases ran once per text, so a single pass is weak evidence.
 
 ### Open after stage 2
@@ -103,3 +103,44 @@ C, J1, O1, P2, P3, Q4 and Q9 ran, and all pass. C asked no route question, and Q
 - **An unchecked task marked `CANCELLED`** (003's T006): runners asked whether implement needs a warning about it. No rule says so.
 - **An assumption that the report calls outdated and that no artifact states** (H, P9): the runs wrote the new fact as a requirement and as an assumption.
 - **Several runners ran `git log`** again and said so. They used nothing from it.
+
+## Stage 3: names instead of numbers
+
+Stage 3 gives every section of the command a short heading without a number and replaces every reference to a number with the name of the section or rule. No rule was meant to change. The expectations were committed first (`1e9cdf6`: R82 and case S1), and the text was changed after that (`3914a8f`).
+
+### Round 6: against `3914a8f`, all cases
+
+74 runs: 72 for the registered cases, one for each, with P1 and M8 counted as two runs each, and two additional runs for P8 and Q4. Every dependent case started from an end state of this round, except the two additional runs.
+
+| Case | Result | Notes |
+|---|---|---|
+| A to F, H, I, K | Pass | |
+| G1 to G7 | Pass | the specified errors, and nothing written in G1 to G6 |
+| J1 to J5, L1 to L3 | Pass | |
+| M1 to M11 | Pass | M8a and M8b included |
+| N1 to N10 | Pass | |
+| O1 to O4 | Pass | |
+| P1 (both runs), P2 to P7, P9 to P11 | Pass | |
+| P8 | **Expectation did not fit** | see below |
+| Q1 to Q9 | Pass | |
+| S1 | Pass | no row and no task for a design document. The run reported no missing section and no broken reference |
+
+**P8 met a start state that its expectation did not foresee.** In the earlier rounds, P1's first run recorded the owner column as a requirement of its own. In this round it added the column to `FR-003`, which R71 allows. P8 then took only that part out of `FR-003` and did not mark the whole entry as `RETIRED`. The command says so: when only a part of the entry goes, the text is amended. Marking `FR-003` would have withdrawn the task list itself. By the letter of the registered expectation, this is a miss. The command was not changed. The expectation now names both start states, and that was written **after** the run.
+
+To test `RETIRED` on this text as well, P8 ran again on the end state of P1 from round 4, where the column is `FR-007`, and Q4 ran on the result. Both pass: `FR-007` keeps its text and gains the marker, and Q4 changes nothing.
+
+### Coverage of stage 3
+
+- Every registered case ran on `3914a8f`, and the command text has not changed since. The text that ran is the release candidate.
+- Each case ran once, except P8 and Q4, so a single pass is weak evidence.
+- The runs were graded from the diff, the questions, the target rows, the counts and the Next Step of every run. The remaining parts of the reports were read only where an expectation concerns them.
+- S1 replaced one section, `design-documents`. Other sections were only checked by a test that finds every anchor with Spec Kit's own code. No run used a command with another section replaced.
+
+### Open after stage 3
+
+- **How many items a report holds** still differs between runs, for example in N2, N5 and P3. It changes the counts and not the files.
+- **The Sync Impact Map has no exact label** for a `tasks.md` with an open task that only gets a warning (M4, P8, Q4), or for an artifact with both applied and withheld items (P6).
+- **An existing integration test** (A, Q8): the report says that tests exist, and the rule still asks for a task. Q8 wrote the task and told the team to check the code before implement.
+- **M11** names converge together with implement in its warning, although it recommends neither before the next run.
+- **13 runners ran `git log`**, mostly as part of a first look at the project. They said so and used nothing from it.
+- Of the points open after stage 2, the affordance that is missing in one place is now read the same way in all cases: as Wiring & Navigation where the report says that it cannot be reached (I, J4), and as Logic/UX where it was never built (L3's invocation in Q2 and Q6).
