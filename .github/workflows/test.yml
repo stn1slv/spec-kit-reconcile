@@ -20,8 +20,8 @@ jobs:
         # The oldest version extension.yml accepts, and the one the fixture is copied from.
         spec-kit: ["v0.16.2", "v1.5.1"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install "git+https://github.com/github/spec-kit@${{ matrix.spec-kit }}"
@@ -30,8 +30,8 @@ jobs:
   links:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: pip install "git+https://github.com/github/spec-kit@v1.5.1"
