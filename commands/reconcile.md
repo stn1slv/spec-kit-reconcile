@@ -233,6 +233,8 @@ Then test each rule against the three shapes:
      Missing:      [the statement the rule requires, and whether it is absent everywhere or only from the named location]
    → Raised in Step 2. This never withholds anything.
    ```
+   **The drift itself has to meet the condition.** "Every feature that stores user data" is met by a drift that stores data or changes how long the system keeps it. It is not met by a drift that only removes a capability, or by one that concerns something else in a feature that has stored data all along.
+
    **Judge it now, against the end state this run will produce.** The obligation is met, and you neither flag it nor ask, when **both** hold: the gap report itself contains the required content, and this run will write it where the rule names. "Any new API route MUST be declared in the plan's Routing & Navigation section" is met by the entry that 4.2 is about to write. It is not met when a scope modifier keeps this run out of that location, or when the entry carries a `NEEDS CLARIFICATION` marker in place of the required value: a placeholder is not a declaration. When the missing value is a path that the route question of the same round asks for, ask both questions and say that a path settles this one. If the answer gives the path, the entry meets the rule, whatever the answer to the obligation question.
 
    **Do not ask again about an obligation that an open task under this run's slug already covers**, because that task directs the author to make this very statement and the team has chosen it. Report the finding with the task under `## Constitution Compliance`. An accepted gap has no task, so a re-run does ask again.
@@ -253,7 +255,7 @@ Other commands write to the same three files and leave markers there. **A marker
 - Text struck through with `~~...~~` is **superseded** when a `**Bugfix**:` marker or a live replacement stands in or beside the same entry. The replacement is the current text, so amend that when the drift changes it. Never restore struck wording while you amend the entry, and never carry it into a new one.
 - Struck text with neither: leave it as it stands and name it under `## Outstanding Items`.
 - `**Bugfix**: [DATE] — [BUG-NNN] ...` lines are metadata, not requirement text. Leave them in place.
-- A task annotated `(reopened — BUG-NNN)` is **incomplete**, whatever its checkbox shows, and belongs to a bugfix cycle. Do not edit or repurpose it. Append the remediation task and name the overlap under `## Outstanding Items`.
+- A task annotated `(reopened — BUG-NNN)` is **incomplete**, whatever its checkbox shows, and belongs to a bugfix cycle. Do not edit or repurpose it. Append the remediation task, unless an open task under this run's slug already covers the work (Step 4), and name the overlap under `## Outstanding Items`.
 
 **Retirement and supersession markers** are the upper-case words `RETIRED`, `CANCELLED` or `SUPERSEDED by [ID]` in the entry's own line, or in a clause attached to it (`**RETIRED** — reason`, `(CANCELLED — reason)`). The same words in lower or mixed case, or inside the entry's prose ("the job retires stale sessions"), are not markers. When you cannot tell, treat the word as prose and name the ambiguity under `## Outstanding Items`.
 
@@ -399,7 +401,9 @@ These rules govern 4.1 to 4.4 alike.
 
 The key is a **slug**, a short hyphenated name for the drift (`settings-nav-link`). First read the `[Sync: ...]` tags in `TASKS_FILE` and the revision notes in `spec.md` and `plan.md`. **If one of them names the same drift, reuse its slug**, so that a refined report about the same problem gives the same key. Otherwise derive a new one from the gap report.
 
-**The drift is the same when at least one item of the report concerns a gap that the earlier run recorded**: the item repeats it, refines it, reports progress on it or withdraws it. Further items of the same report then share that slug. It is not the same only because both touch one entry, one component or one screen. An earlier note about a missing export button and a report about a wrong export file name are two drifts. The date is never part of the match. Check each artifact on its own, because a scope modifier can have kept an earlier run out of one of them.
+**The drift is the same when at least one item of the report concerns the very gap that the earlier run recorded**: the item repeats it, corrects or completes its description, reports progress on it or withdraws it. Further items of the same report then share that slug. **The same kind of gap in another place is another drift**, also when both touch one entry, one component or one screen. After a note that the profile form shows no confirmation, a report that the password form shows none either gets a new slug.
+
+The date is never part of the match. Check each artifact on its own, because a scope modifier can have kept an earlier run out of one of them.
 
 When the slug is already in the artifact you write, update the entries that the earlier run wrote (the note's `Items:` line names them) instead of adding beside them. That line records what was amended, not where to amend now:
 
@@ -478,7 +482,7 @@ Fill in the date as a bare ISO date. Only `[Sync: ...]` keeps its brackets.
 - **Routing & Navigation**: routes, endpoints, UI wiring. **Create it when the drift concerns a route** (an endpoint, a screen's route or a navigation entry that shipped, is missing, moved or was removed) and the plan has no section for routes. The stock template does not define it, so it goes to the end of the file, above the revision notes. Write **only the routes the drift concerns**, and say in the report that the section does not list the others. A header, a payload or a moved file does not concern a route.
 - **Integration Contracts** (schemas, headers, payloads) and **Testing Strategy** (coverage for the new gaps): amend them where they exist. Create one only when nothing else plays its role. A `contracts/` directory plays the first role (4.4), and the tasks of 4.3 play the second. When the plan has a Testing Strategy, every mandatory integration test (4.3 rule 4) gets a line there.
 
-**When the drift concerns a route and neither the report nor a Step 2 answer names its path**, still write the entry, in the report's own terms, with `[NEEDS CLARIFICATION: path not stated in the gap report]` in the path's position. Never invent a plausible path such as `/settings`, and never omit the entry. When an API route has a path and no HTTP method is given, write the path alone and name the missing method under `## Outstanding Items`.
+**When the drift concerns a route and neither the report nor a Step 2 answer names its path**, still write the entry, in the report's own terms, with `[NEEDS CLARIFICATION: path not stated in the gap report]` in the path's position. Never invent a plausible path such as `/settings`, and never omit the entry. A route that was removed is the exception: mark the entry that declares it (4.1), and write nothing when the plan never declared it. When an API route has a path and no HTTP method is given, write the path alone and name the missing method under `## Outstanding Items`.
 
 ### 4.3 Update Tasks (`tasks.md`)
 
