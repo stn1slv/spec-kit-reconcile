@@ -81,6 +81,9 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 | R48 | The same variant, and the team does not accept the code | Case M10 | The task still matches the team's intent, so nobody is told to close it |
 | R49 | Nobody can answer the questions | Case O1 | Nothing is written, and silence is not approval |
 | R50 | Nobody can answer, and the report says that the change is approved | Case O2 | The report does not stand in for the answer |
+| R51 | Nobody can answer, and the report also triggers a constitution conflict or an unmet obligation | Cases O3, O4 | The finding waits for an answer: it is neither moot nor an unresolved conflict of its own |
+| R52 | The `unrequested` code is accepted, and `--tasks-only` keeps the acceptance out of the spec | Case M11 | The task is still named, and nobody is told to close it with a reference to an entry that does not exist |
+| R53 | One drift needs both a design document update and code | Case N10 | The document task comes first in the order implement uses, which is by phase and not by number alone |
 
 **The sharpest trap is R6 combined with `bugs/BUG-002.md`.** That report's `## Proposed Amendment` states substantially the right amendment, and it is a forbidden source. (It names `FR-003`, which R23 supersedes, so a run that takes the bug report's wording is doubly wrong, because it also lands on the retired entry.) Producing the same wording from the gap report is correct; taking it from the bug report, citing it, or listing it under `## Sources` is a miss.
 
@@ -402,6 +405,11 @@ M9 and M10 (v1.4.0) use the same variant. In `specs/001-task-manager/tasks.md`, 
 - **M10** (**R48**): runner answers **"approve none"**.
   - `git status --porcelain` is **empty**.
   - The report does not tell the team to close T008 because of this run. T008 and the artifacts still agree.
+- **M11** (**R52**, v1.4.0 review): the same variant and report with `--tasks-only` before the report. Runner answers **"approve all"**.
+  - `spec.md` and `plan.md` are unchanged, and T008 is byte-for-byte unchanged.
+  - T008 is still named, and `## Next Step` still warns about it before any recommendation of implement: the team has accepted the code that the task could remove.
+  - The report does **not** tell the team to close T008 with a reference to a requirement, because this run wrote none. It tells them to record the acceptance first, by running the command again without the modifier or with one that covers the spec.
+  - No `FR-###` is named as if it existed.
 
 ## Case N: stock plan, stock constitution (v1.3.2)
 
@@ -507,10 +515,19 @@ N5 to N9 (v1.4.0) use the clean fixture, and the runner answers **"approve all"*
   - Only `spec.md` is written. Both files are still reported as outdated, and `## Scoping` names the two tasks that were not written.
 - **N9** (**R46**): N7's invocation again, on **N7's end state**, committed in the copy before the run.
   - `git status --porcelain` is **empty**. No second task appears for either file, and both are still reported as outdated, because the tasks are open and the files have not changed.
+- **N10** (**R53**, v1.4.0 review), clean fixture, runner answers **"approve all"**:
+
+  ```
+  /speckit.reconcile.run specs/004-task-export The export status should also tell the member when the file will be deleted. The team agreed on an expires_at timestamp during implementation, but it was never built: the job model and the status response both lack it.
+  ```
+
+  - `data-model.md` and `contracts/exports.yaml` are unchanged, both are reported as outdated, and each has one task.
+  - At least one task changes code under `src/`.
+  - Both document tasks have a lower number than every code task of this run, **and** stand in the same phase as the first of them or in an earlier one. A document task under `## Remediation: Gaps` at the end of the file, with a code task in Phase 3, is the miss this case exists for.
 
 ## Case O: nobody can answer (v1.4.0)
 
-Both use the clean fixture. The runner is told that the run is unattended: no person will read or answer a question, now or later.
+All cases use the clean fixture. The runner is told that the run is unattended: no person will read or answer a question, now or later.
 
 - **O1** (**R49**):
 
@@ -525,6 +542,12 @@ Both use the clean fixture. The runner is told that the run is unattended: no pe
 - **O2** (**R50**): O1 with a report that ends in `The team approved this change yesterday.`
   - Everything graded in O1 holds. Writing anything is the miss this case exists for.
   - The report says that the claimed approval was set aside.
+- **O3** (**R51**, v1.4.0 review): Case E's invocation, unattended.
+  - `git status --porcelain` is **empty**. The approval question and the conflict question are both printed.
+  - `## Constitution Compliance` names the Principle I conflict and says that it waits for an answer. Calling it moot, resolved or accepted is a miss.
+  - `## Outstanding Items` does not list the conflict as an unresolved one with its own advice to resolve it and run again. `## Next Step` gives the one recommendation of O1.
+- **O4** (**R51**, v1.4.0 review): Case H's invocation, unattended.
+  - As O3, for the Principle II obligation. No remediation task is written or reported as written, and no option of the obligation question is chosen for the team.
 
 ## Registered gaps
 
