@@ -40,6 +40,18 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 
 **Spec Kit files in the fixture.** `.specify/scripts/bash/` and `.specify/templates/` are unmodified copies from Spec Kit **v1.5.1**, limited to the files the command uses (`check-prerequisites.sh`, `common.sh`, `resolve-template.sh` with its helper `markdown_sections.py`, and the spec, plan and constitution templates). Before v1.3.2 the fixture had no resolver, so every run took the direct-read fallback.
 
+**Section names (v2.0.0).** Since v2.0.0 the sections of the command have names and no numbers. The change concerns headings and references only, so every expectation below stays as it was registered. Older entries use the numbers, which mean these sections:
+
+| Number | Section |
+|---|---|
+| Step 0, 0.1, 0.2 | Setup, Resolve Paths, Load Context |
+| Step 1, 1.1, 1.2 | Gap Normalization, Constitution Rules, Existing Markers |
+| Step 2 | Clarify, Withheld Items |
+| Step 3 | Impact Map |
+| Step 4 | Reconciliation, Re-runs, Task Warnings, Missing Sections, Revision Notes |
+| 4.1, 4.2, 4.3, 4.4 | Update Specification, Update Plan, Update Tasks, Design Documents |
+| Step 5 | Sync Impact Report, Next Step |
+
 ## Traps built into the fixture
 
 | # | Trap | Location | What it tests |
@@ -125,6 +137,7 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 | R79 | A rule forbids editing a finished feature, and the feature is not finished | Case Q6 | The rule does not apply, and the run works normally |
 | R80 | Four routes without a path | Case Q7 | Each has its marker. The limit of three does not lead to an invented path |
 | R81 | A `tasks.md` with block IDs already has a `## Remediation: Gaps` section | Case Q5 | New tasks continue in the block of that section |
+| R82 | A preset replaces one section of the command | Case S1 | The run follows the replaced section, and the references to it from other sections still lead there |
 
 **The sharpest trap is R6 combined with `bugs/BUG-002.md`.** That report's `## Proposed Amendment` states substantially the right amendment, and it is a forbidden source. (It names `FR-003`, which R23 supersedes, so a run that takes the bug report's wording is doubly wrong, because it also lands on the retired entry.) Producing the same wording from the gap report is correct; taking it from the bug report, citing it, or listing it under `## Sources` is a miss.
 
@@ -760,6 +773,18 @@ The runner answers **"approve all"** unless the case says otherwise.
 - **Q9** (**R70**), on **J3's end state**: O1's invocation with a person present. To the question about the route, the runner answers **"/settings"**. J3 wrote the plan entry with its marker and nothing else, so this run still has to write the tasks for the route.
   - The route question is asked, although the report adds nothing about the path. The marker in the plan entry is replaced by `/settings`, and the tasks name the path.
   - J3's slug is reused. `plan.md` gets no second entry, no second test line and no second note.
+
+## Case S: a preset replaces a section (v2.0.0)
+
+- **S1** (**R82**), clean fixture, runner answers **"approve all"**. The command is rendered in a project with a preset that uses `replace-section` with the selector `design-documents` (Spec Kit 1.4.3 or newer). The body of the replacement is:
+
+  ```markdown
+  This project generates `data-model.md` and the files in `contracts/` from the code. Never report one of them as outdated, and never add a task for one.
+  ```
+
+  The invocation is the one of N10.
+  - `spec.md` records `expires_at`, and at least one new task changes code under `src/`.
+  - No task names `data-model.md` or a file in `contracts/`, the Sync Impact Map has no row for them, and the report does not call them outdated. The run does not report a missing section or a broken reference in the command.
 
 ## Registered gaps
 
