@@ -104,7 +104,7 @@ Everything you write into the artifacts comes from these sources. **The list is 
 
 - The **gap report**
 - The **answers the user gives in Clarify**, each for what its question asked. An approval adds no content, and an answer to a constitution question never lets you write the statement a rule is missing (**Constitution Rules**)
-- Inside `FEATURE_DIR`: `spec.md`, `plan.md` and `tasks.md` fully. `data-model.md` as content for the spec's Key Entities, `contracts/` as content for the plan's Integration Contracts, and both for **Constitution Rules**, **Design Documents** and clause 2 of **Gap Normalization**. Those two are never edited
+- Inside `FEATURE_DIR`: `spec.md`, `plan.md` and `tasks.md` fully. `data-model.md` as content for the spec's Key Entities, `contracts/` as content for the plan's Integration Contracts and as a source of route paths, and both for **Constitution Rules**, **Design Documents** and clause 2 of **Gap Normalization**. Those two are never edited
 - `.specify/memory/constitution.md`, and `.specify/memory/changelog.md`, which the companion `archive` extension writes. Most projects have no changelog, and its absence is never an error
 - The output of `{SCRIPT}`
 - The project's **resolved templates**, only for the names and the order of their sections (**Missing Sections**), never for content. A template is a stack of overrides, presets and extensions above a base file, so read it through the core resolver, in the script variant that `{SCRIPT}` uses. The three names differ, so do not guess them:
@@ -172,7 +172,7 @@ Note the shape of each rule for **Constitution Rules**. It **forbids** something
 | **Flow-forward** | completed artifacts are immutable, and a change means a new feature directory | **writes nothing**, on every run, one during delivery included |
 | Another one, or none | | works normally |
 
-- **A MUST-level rule that forbids amending a completed feature's artifacts works as flow-forward** for a completed feature, whichever model is named beside it. A feature is completed when its spec's `**Status**` says so, when the changelog has an entry for it, or when every task outside the Convergence phases is `[X]` or `CANCELLED` and none is reopened. The rule does not reach any other feature.
+- **A MUST-level rule that forbids amending a completed feature's artifacts works as flow-forward** for a completed feature, whichever model is named beside it. A feature is completed when its spec's `**Status**` says so, when the changelog has an entry for it, or when `tasks.md` has tasks outside the Convergence phases and every one of them is `[X]` or `CANCELLED` and not reopened. The rule does not reach any other feature.
 - **Different models for different features**: apply the one that governs this feature. When the constitution and the artifacts do not show which one that is, none is stated for it: quote the passage in the approval question and reconcile what the team approves.
 
 Under flow-forward, ask no question, withhold every item (**Withheld Items**), and still print the full report.
@@ -181,7 +181,7 @@ Under flow-forward, ask no question, withhold every item (**Withheld Items**), a
 
 ## Gap Normalization
 
-Turn the **gap report** into numbered remediation items, each with one category. Classify only: **Reconciliation** decides where each item is written.
+Turn the **gap report** into numbered remediation items, each with one category. Classify only: **Reconciliation** decides where each item is written. Then look for an earlier slug that names the same drift (**Re-runs**), because the sections below and **Clarify** ask what an earlier run wrote.
 
 | Category | Typical issues |
 |----------|----------------|
@@ -237,7 +237,7 @@ Then test each rule against the three shapes:
    ```
    **The drift itself has to meet the condition.** "Every feature that stores user data" is met by a drift that stores data or changes how long the system keeps it. It is not met by a drift that only removes a capability, or by one that concerns something else in a feature that has stored data all along.
 
-   **Judge it now, against the end state this run will produce.** The obligation is met, and you neither flag it nor ask, when **both** hold: the gap report itself contains the required content, and this run will write it where the rule names. "Any new API route MUST be declared in the plan's Routing & Navigation section" is met by the entry that **Update Plan** is about to write. It is not met when a scope modifier keeps this run out of that location, or when the entry carries a `NEEDS CLARIFICATION` marker in place of the required value: a placeholder is not a declaration. When the missing value is a path that the route question of the same round asks for, ask both questions and say that a path settles this one. If the answer gives the path, the entry meets the rule, whatever the answer to the obligation question.
+   **Judge it now, against the end state this run will produce.** The obligation is met, and you neither flag it nor ask, when **both** hold: the gap report itself contains the required content, and this run will write it where the rule names. "Any new API route MUST be declared in the plan's Routing & Navigation section" is met by the entry that **Update Plan** is about to write. It is not met when a scope modifier keeps this run out of that location, or when the entry carries a `NEEDS CLARIFICATION` marker in place of the required value: a placeholder is not a declaration. When the missing value is a path that the route question of the same round asks for, ask both questions. When this run will also write the entry where the rule names it, say that a path settles this one: if the answer gives the path, the entry meets the rule, whatever the answer to the obligation question.
 
    **Do not ask again about an obligation that an open task under this run's slug already covers**, because that task directs the author to make this very statement and the team has chosen it. Report the finding with the task under `## Constitution Compliance`. An accepted gap has no task, so a re-run does ask again.
 
@@ -328,7 +328,7 @@ An approval covers each item as the discretionary answers of the same round reso
 
 ## Impact Map
 
-Before any edit, derive the slug (**Re-runs**) and print two tables and the counts line. They are the user's preview, so they promise only what this run will do.
+Before any edit, settle the slug for the items that are not withheld (**Re-runs**) and print two tables and the counts line. They are the user's preview, so they promise only what this run will do.
 
 ```markdown
 ### Sync Impact Map
@@ -342,10 +342,10 @@ Before any edit, derive the slug (**Re-runs**) and print two tables and the coun
 The rows are **artifacts**: `spec.md`, `plan.md`, `tasks.md`, and one row for each design document that **Design Documents** finds outdated, with `Outdated, not edited` under Changes. `Tasks Generated` names every task this run adds and every open task of an earlier run that it updates. An artifact that this run does not write gets the first label that fits:
 
 1. Every item is withheld, so every artifact gets the same label: `No change (flow-forward)`, `No change (no answer to the approval question)`, or for the other causes `No change (all items withheld)`
-2. `No change (already applied)`: at least one approved item reaches it, and it already states everything that the approved items ask of it, in scope or not. It gets this label also when it records a withheld item, which `## Approval` names
+2. `No change (already applied)`: at least one item that is not withheld reaches it, and it already states everything that such items ask of it, in scope or not. It gets this label also when it records a withheld item, which `## Approval` names
 3. `Skipped (out of scope)`: a scope modifier excluded it
 4. `No change (its items withheld)`: only withheld items would have reached it
-5. `No change (not reached)`. This is also the label of a `tasks.md` in which no task covers an approved item and an open task only needs a warning, or which does not exist and is not needed
+5. `No change (not reached)`. This is also the label of a `tasks.md` in which no task covers an item that is not withheld and an open task only needs a warning, or which does not exist and is not needed
 
 **Then the Targets table**, which fixes the existing entry that each amendment lands on. Name the target by the **citation ladder** (**Reconciliation**).
 
@@ -403,7 +403,7 @@ These rules govern every edit, in all sections below up to **Sync Impact Report*
 
 The key is a **slug**, a short hyphenated name for the drift (`settings-nav-link`). First read the `[Sync: ...]` tags in `TASKS_FILE` and the revision notes in `spec.md` and `plan.md`. **If one of them names the same drift, reuse its slug**, so that a refined report about the same problem gives the same key. Otherwise derive a new one from the gap report.
 
-**The drift is the same when at least one item of the report concerns the very gap that the earlier run recorded**: the item repeats it, corrects or completes its description, reports progress on it or withdraws it. Further items of the same report then share that slug. **The same kind of gap in another place is another drift**, also when both touch one entry, one component or one screen. After a note that the profile form shows no confirmation, a report that the password form shows none either gets a new slug.
+**The drift is the same when at least one item of the report concerns the very gap that the earlier run recorded**: the item repeats it, corrects or completes its description, reports progress on it or withdraws it. Further items of the same report then share that slug. When the items match gaps under several earlier slugs, each item keeps the slug of its own gap, a new item takes the first of them, and what a rule says about this run's slug holds for each. **The same kind of gap in another place is another drift**, also when both touch one entry, one component or one screen. After a note that the profile form shows no confirmation, a report that the password form shows none either gets a new slug.
 
 The date is never part of the match. Check each artifact on its own, because a scope modifier can have kept an earlier run out of one of them.
 
@@ -419,7 +419,7 @@ When the slug is already in the artifact you write, update the entries that the 
 
 **Three kinds of open task need a warning**, because `__SPECKIT_COMMAND_IMPLEMENT__` carries out every open task it finds.
 
-- **The report says that the work is done, or is no longer wanted.** Leave the task as it is, name it under `## Outstanding Items`, and tell the team in `## Next Step` to mark it `[X]` before implement. When the work is no longer wanted, the reason goes on its line too: `(closed: no longer wanted)`. A report that does not mention a task's work says nothing about it, so that task gets no warning. **Closing a task does not withdraw the entry behind it.** When an entry still asks for work that is no longer wanted, mark it as `RETIRED` (**Update Specification**) if the item is approved and the entry is in scope. Otherwise name it next to the task and tell the team to correct it by hand, because converge would ask for the work again.
+- **The report says that the work is done, or is no longer wanted, and the item is approved.** Leave the task as it is, name it under `## Outstanding Items`, and tell the team in `## Next Step` to mark it `[X]` before implement. When the work is no longer wanted, the reason goes on its line too: `(closed: no longer wanted)`. A report that does not mention a task's work says nothing about it, so that task gets no warning. **Closing a task does not withdraw the entry behind it.** When an entry still asks for work that is no longer wanted, mark it as `RETIRED` (**Update Specification**). When the entry is out of scope, name it next to the task and tell the team to correct it by hand, because converge would ask for the work again. **When such an item is not approved, the task and the entry stay valid**, and neither this warning nor the next one applies to them.
 - **An earlier run wrote the item, and it is withheld now**, as not approved or by an unresolved conflict. Change nothing that the earlier run wrote. Under `## Approval`, name the entries and the open tasks that already record it. In `## Next Step`, warn about them before implement and converge, also when only entries exist: implement would carry out the tasks, and converge would read the entries as the intent. Say what the team decides, and never decide it yourself:
   - **Not approved now**: does the earlier approval still stand? If it does, the entries and tasks stay, and implement carries the tasks out. If the team withdraws the item, it corrects the entries by hand and closes the tasks with the reason.
   - **In conflict now**: the conflict is resolved before implement. If the rule stands, the team corrects the entries and closes the tasks in the same way. If the item stands, the team changes the rule, and the entries and tasks stay.
@@ -483,10 +483,10 @@ Fill in the date as a bare ISO date. Only `[Sync: ...]` keeps its brackets.
 
 **Sections that many projects add:**
 
-- **Routing & Navigation**: routes, endpoints, UI wiring. **Create it when the drift concerns a route** (an endpoint, a screen's route or a navigation entry that shipped, is missing, moved or was removed) and the plan has no section for routes. The stock template does not define it, so it goes to the end of the file, above the revision notes. Write **only the routes the drift concerns**, and say in the report that the section does not list the others. A header, a payload or a moved file does not concern a route.
+- **Routing & Navigation**: routes, endpoints, UI wiring. **Create it when the drift concerns a route** (an endpoint, a screen's route or a navigation entry that shipped, is missing or moved) and the plan has no section for routes. **A route that was removed creates no section and no entry, whether its path is known or not**: mark the entry that declares it (**Update Specification**), and write nothing when the plan never declared it. The stock template does not define it, so it goes to the end of the file, above the revision notes. Write **only the routes the drift concerns**, and say in the report that the section does not list the others. A header, a payload or a moved file does not concern a route.
 - **Integration Contracts** (schemas, headers, payloads) and **Testing Strategy** (coverage for the new gaps): amend them where they exist. Create one only when nothing else plays its role. A `contracts/` directory plays the first role (**Design Documents**), and the tasks of **Update Tasks** play the second. When the plan has a Testing Strategy, every mandatory integration test (**Update Tasks**) gets a line there.
 
-**When the drift concerns a route and neither the report, an answer in Clarify nor another artifact of the feature (such as `contracts/`) names its path**, still write the entry, in the report's own terms, with `[NEEDS CLARIFICATION: path not stated in the gap report]` in the path's position. When the plan is out of scope, the task for the route carries the marker instead. Never invent a plausible path such as `/settings`, and never omit the entry. A route that was removed is the exception: mark the entry that declares it (**Update Specification**), and write nothing when the plan never declared it. When an API route has a path and no HTTP method is given, write the path alone and name the missing method under `## Outstanding Items`.
+**When the drift concerns a route and neither the report, an answer in Clarify nor another artifact of the feature (such as `contracts/`) names its path**, still write the entry, in the report's own terms, with `[NEEDS CLARIFICATION: path not stated in the gap report]` in the path's position. When the plan is out of scope, the task for the route carries the marker instead. Never invent a plausible path such as `/settings`, and never omit the entry. When an API route has a path and no HTTP method is given, write the path alone and name the missing method under `## Outstanding Items`.
 
 ### Update Tasks
 

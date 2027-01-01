@@ -139,7 +139,7 @@ The file holds the new text without the heading. One preset can replace one sect
 - **Replacing a section also replaces the sections inside it.** For example, `reconciliation` takes `re-runs` to `design-documents` with it, so choose the smallest section that holds the rule.
 - **Other sections refer to a section by its name.** Keep what they rely on, for example the **Exact paths** rule in `update-tasks`.
 - **Some sections protect your artifacts.** A replaced `clarify` or `allowed-sources` can remove the approval question or the limit on sources. Review such a preset with care.
-- **Your preset does not receive later corrections to that section.** Compare it with the new text after every update of this extension.
+- **Install this extension first, and add the preset again after every update of it.** An update with `--force` writes the original section back, and `specify preset list` still shows the preset as enabled. Run `specify preset remove <id>`, and then `specify preset add` as you did the first time. Your text does not receive later corrections, so compare it with the new section before you add it again.
 
 ## Workflow
 

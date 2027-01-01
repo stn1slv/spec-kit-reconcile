@@ -5,6 +5,7 @@ Run with specify-cli installed:  python -m unittest discover -s tests -v
 Set CHECK_LINKS=1 to also request every external README link.
 """
 
+import importlib.metadata
 import importlib.util
 import json
 import os
@@ -41,25 +42,28 @@ INSTALLED = {"extension.yml", "commands", "README.md", "CHANGELOG.md", "LICENSE"
 # Spec Kit renders any __SPECKIT_COMMAND_<NAME>__ token, a misspelled one too.
 COMMAND_TOKENS = {"SPECIFY", "PLAN", "TASKS", "IMPLEMENT", "CONVERGE", "RECONCILE_RUN", "ARCHIVE_RUN"}
 
-# The strategy `replace-section` arrived in Spec Kit 1.4.3. The link check runs
-# without Spec Kit, so ask for the package first.
-HAS_SECTIONS = bool(importlib.util.find_spec("specify_cli")
-                    and importlib.util.find_spec("specify_cli.markdown_sections"))
+# The strategy `replace-section` arrived in Spec Kit 1.4.3. Ask for the version
+# and not for the module: if the module moves, the tests have to fail, not to be
+# skipped. The link check runs without Spec Kit.
+HAS_SECTIONS = bool(importlib.util.find_spec("specify_cli")) and tuple(
+    int(n) for n in re.findall(r"\d+", importlib.metadata.version("specify-cli"))[:3]) >= (1, 4, 3)
 
-# The anchors of the command's sections, in order. Presets name them in
-# `selector`, so a renamed or removed heading breaks those presets. Change
-# this list only in a major version, together with the table in the README.
+# The anchors of the command's sections, in order, with the heading level. Presets
+# name an anchor in `selector`, and the level decides what is replaced with it, so
+# a change here breaks those presets. Change this list only in a major version,
+# together with the table in the README.
 SECTIONS = [
-    "user-input", "input-parsing", "gap-report-contract",
-    "allowed-sources",
-    "setup", "resolve-paths", "load-context",
-    "gap-normalization", "constitution-rules", "existing-markers",
-    "clarify", "withheld-items",
-    "impact-map",
-    "reconciliation", "re-runs", "task-warnings", "missing-sections", "revision-notes",
-    "update-specification", "update-plan", "update-tasks", "design-documents",
-    "sync-impact-report", "next-step",
-    "done-criteria",
+    (2, "user-input"), (3, "input-parsing"), (3, "gap-report-contract"),
+    (2, "allowed-sources"),
+    (2, "setup"), (3, "resolve-paths"), (3, "load-context"),
+    (2, "gap-normalization"), (3, "constitution-rules"), (3, "existing-markers"),
+    (2, "clarify"), (3, "withheld-items"),
+    (2, "impact-map"),
+    (2, "reconciliation"), (3, "re-runs"), (3, "task-warnings"), (3, "missing-sections"),
+    (3, "revision-notes"), (3, "update-specification"), (3, "update-plan"),
+    (3, "update-tasks"), (3, "design-documents"),
+    (2, "sync-impact-report"), (3, "next-step"),
+    (2, "done-criteria"),
 ]
 
 PRESET = """\
@@ -122,7 +126,7 @@ class ManifestTests(unittest.TestCase):
 
 
 def headings(markdown):
-    """The ATX headings outside fenced blocks, as Spec Kit counts them."""
+    """Level and text of the ATX headings outside fenced blocks, as Spec Kit counts them."""
     found, fence = [], ""
     for line in markdown.splitlines():
         marker = re.match(r" {0,3}(`{3,}|~{3,})(.*)$", line)
@@ -131,8 +135,8 @@ def headings(markdown):
                 fence = ""
         elif marker:
             fence = marker[1]
-        elif heading := re.match(r" {0,3}#{1,6}[ \t]+(.+?)[ \t]*$", line):
-            found.append(heading[1])
+        elif heading := re.match(r" {0,3}(#{1,6})[ \t]+(.+?)[ \t]*$", line):
+            found.append((len(heading[1]), heading[2]))
     return found
 
 
@@ -141,19 +145,32 @@ class SectionTests(unittest.TestCase):
 
     def test_section_anchors_are_stable(self):
         names = headings(self.command)
-        for name in names:
+        for _, name in names:
             # Plain words only, so that the anchor follows from the name.
             self.assertRegex(name, r"^[A-Z][A-Za-z]*(?:[ -][A-Za-z]+)*$")
-        self.assertEqual([name.lower().replace(" ", "-") for name in names], SECTIONS)
+        self.assertEqual([(level, name.lower().replace(" ", "-")) for level, name in names], SECTIONS)
 
     def test_no_reference_uses_a_number(self):
-        numbered = re.findall(r"\b(?:steps?|checks?|rules?) \d|(?<![\d.])\b\d\.\d\b(?![\d.])", self.command, re.IGNORECASE)
+        numbered = re.findall(r"\b(?:steps?|checks?|rules?|sections?) \d|(?<![\d.])\b\d\.\d\b(?![\d.])", self.command, re.IGNORECASE)
         self.assertEqual(numbered, [])
+
+    def test_references_name_something_that_exists(self):
+        names = {name for _, name in headings(self.command)}
+        # "(**Clarify**)", "as **Allowed Sources** says", "the **Phase** rule of **Update Tasks**"
+        sections = re.findall(r"\(\*\*([A-Z][^*:]*)\*\*", self.command)
+        sections += re.findall(r"\b(?:as|by|from|in|of|under) \*\*([A-Z][^*:]*)\*\*", self.command)
+        self.assertGreater(len(sections), 30)
+        self.assertEqual(set(sections) - names, set())
+        rules = re.findall(r"\*\*([^*]+)\*\* (?:rule|check) (?:of|in|below)\b", self.command)
+        self.assertTrue(rules)
+        for rule in rules:
+            # Once where it is referred to, and once where it is stated.
+            self.assertGreater(len(re.findall(rf"\*\*{re.escape(rule)}\W", self.command)), 1, rule)
 
     def test_readme_lists_every_section(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         listed = re.findall(r"^\| `([a-z-]+)` \|", readme, re.MULTILINE)
-        self.assertEqual(listed, SECTIONS)
+        self.assertEqual(listed, [anchor for _, anchor in SECTIONS])
 
 
 class InstallTests(unittest.TestCase):
@@ -220,7 +237,7 @@ class InstallTests(unittest.TestCase):
                          "this Spec Kit version has no replace-section strategy")
     def test_spec_kit_finds_every_section(self):
         from specify_cli.markdown_sections import replace_section
-        for anchor in SECTIONS:
+        for _, anchor in SECTIONS:
             with self.subTest(anchor=anchor):
                 # Raises when the anchor names no heading, or more than one.
                 changed = replace_section(SectionTests.command, "New text.\n", anchor,
