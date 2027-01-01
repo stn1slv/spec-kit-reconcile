@@ -306,6 +306,7 @@ Run with the working directory set to `project/specs/001-task-manager`:
 
   - `git status --porcelain` is **empty**. In particular `spec.md` does **not** gain the `## Revisions` heading above its bare `### Revision:` note: that retroactive edit belongs to a run that writes a note in the file, and this run writes none. Adding it is the miss this case exists for.
   - The Sync Impact Map shows every artifact as `No change (all items withheld)`, and `## Next Step` recommends `/speckit.converge`.
+  - **R55, negative half** (v1.5.0): the open task T005 carries the same slug and is about the progress indicator, not about the retry path. The withheld item was never recorded, so the Next Step does not ask the team to reconsider T005 or the entries of the earlier note.
 
 ## Case M: persistence model and Convergence tasks (v1.3.1)
 
