@@ -543,6 +543,8 @@ Paths this fixture does **not** exercise, recorded so a future round can close t
 - **The `note:` second line under the counts.** It appears only when an item's sole output is a task; no case is built to force that.
 - **A payload change on a stock plan with no `contracts/`.** N6 covers a feature that has the contract file. Without it, the command falls back to its missing-section rule.
 - **Other design documents.** `quickstart.md` and `research.md` can become outdated as well. The command does not report them.
+- **An entry that an earlier run already applied, in the Targets table.** C, D, M4 and N9 re-run an applied drift, and none of them grades the row: the command has no action for it, so runs use `None`.
+- **A Next Step for a feature that is not the project's active one.** In every case on 001 or 002 the follow-up commands would resolve 003. The command does not tell the user to switch first, and no case grades it.
 - **Several persistence models, and no way to tell which one governs the feature.** M8 covers the two clear directions only. In the unclear case the command quotes the passage in the approval question.
 - **A rule that forbids amending completed features, on a feature still in progress.** The command does not define "completed". M7 covers a feature that is clearly finished.
 - **A section appended at the end of a file that already has revision notes.** Since v1.3.2 the command puts it above the notes. No case drifts a section that has no template position.
