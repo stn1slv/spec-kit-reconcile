@@ -4,3 +4,7 @@ class Task:
 
 class Attachment:
     pass
+
+
+class ExportJob:
+    pass
