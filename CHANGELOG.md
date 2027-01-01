@@ -12,6 +12,7 @@ Makes re-runs and the Next Step reliable.
 - **A re-run counts what it finds.** The Targets table has a new action, `Already applied`, and the counts line has a matching count. Before, such a row was shown as `None`, which means that the item reached no target, or as `Amend`, which promises an edit. **The counts line has one more field**, so a tool that parses it needs an update.
 - **An item that an earlier run wrote and the team does not approve now.** The run changes nothing, names the entries and open tasks that already record the item, and warns about them before implement. The team decides whether the earlier approval still stands.
 - **Finished work in an open task.** When the report says that the work of an open task is done or no longer wanted, the report names the task and tells the team to close it before implement.
+- **Tasks that wait for a decision.** When a task asks the author to state something, such as a retention period, the Next Step says that the decision comes before implement, which would otherwise choose a value itself.
 - **The Next Step is an ordered list.** Warnings come first, then implement, then converge. Cases that had no advice or the wrong one are fixed:
   - open tasks that were only updated now lead to implement, not straight to converge;
   - an unresolved constitution conflict leads to resolving it and running again;
@@ -19,7 +20,7 @@ Makes re-runs and the Next Step reliable.
   - a feature without `tasks.md` leads to `/speckit.tasks` first, because converge stops without that file.
 - **The active feature is named.** `/speckit.implement` and `/speckit.converge` take no feature path. When the reconciled feature is not the active one, the Next Step says how to switch.
 - Two items that change the same entry share one row in the Targets table. The Sync Impact Map names updated tasks, and it has a label for an artifact that only withheld items would have reached.
-- Fixture: new case group P (P1 to P5) and traps R54 to R61.
+- Fixture: new case group P (P1 to P5) and traps R54 to R62.
 
 ## [1.4.0] - 2027-01-01
 
