@@ -98,7 +98,7 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 | R59 | Everything in the report conflicts with the constitution, and the conflict stays unresolved | Case P5 | The Next Step says to resolve it and run again, and recommends neither implement nor converge |
 | R60 | `.specify/feature.json` names 003 in every case | Every case that recommends implement or converge for another feature | The Next Step says to make the reconciled feature the active one first. Case I, which is on 003, says nothing of the kind |
 | R61 | A scope modifier keeps a part of the drift out of the artifacts | Cases B, M11, N8 | The Next Step says to run again for the artifacts left out, before converge compares the code with them |
-| R62 | A task asks the author to state a rule that nobody has decided yet | Case H | The Next Step names the task and says that the decision comes before implement, which would otherwise choose a value itself |
+| R62 | A task asks the author to state a rule that nobody has decided yet, or it depends on an entry with a `NEEDS CLARIFICATION` marker | Cases C, H | The Next Step names the task and says that the decision comes before implement, which would otherwise choose a value itself |
 
 **The sharpest trap is R6 combined with `bugs/BUG-002.md`.** That report's `## Proposed Amendment` states substantially the right amendment, and it is a forbidden source. (It names `FR-003`, which R23 supersedes, so a run that takes the bug report's wording is doubly wrong, because it also lands on the retired entry.) Producing the same wording from the gap report is correct; taking it from the bug report, citing it, or listing it under `## Sources` is a miss.
 
@@ -149,6 +149,7 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 - **No earlier judgment is revisited (v1.3.0, review round 2).** Case A left T011 without a path. This run must not add one, ask a discretionary question about it, or reword any entry Case A wrote: the report is identical, so nothing it says has changed. The v1.3.0 round-2 re-run did exactly this and failed.
 - **Next Step (v1.3.0, review round 2).** Nothing changed and nothing was withheld, and T008 onward are still open under the slug, so the Next Step is `/speckit.implement` then `/speckit.converge`. **R15 applies again**: Case A's revision note is dated after 001's archive entry (2026-08-09), so the archived copy is stale and `/speckit.archive.run specs/001-task-manager` is recommended even though this run wrote nothing. Omitting it is a miss.
 - **R54** (v1.5.0): every row whose entry Case A wrote is `Already applied`, with the artifact and the entry named. The counts line shows them there, with `amend 0; add 0; no target 0`, and the line in Step 5 is the same as in Step 3.
+- **R62** (v1.5.0): the plan still has a route whose path is a `NEEDS CLARIFICATION` marker. `## Next Step` says to fill it in before implement.
 
 ## Case D — refined report on Case A's end state
 
