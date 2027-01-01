@@ -114,6 +114,8 @@ Everything you write into the artifacts comes from these sources. **The list is 
 
 **Path lookup is a separate, narrower permission.** You may read the repository tree and its source files, read-only, to turn a described target ("the sidebar") into a real path, and to confirm that a path, or the directory of a new file, exists. Take nothing else from them: no requirement, scenario, plan sentence or acceptance criterion ever comes from source code. 4.3 rule 3 decides which path a task may name.
 
+**When the lookup happens to show that the repository contradicts the gap report**, for example that a screen the report calls finished has no file, the report still decides what you write. Name the contradiction under `## Outstanding Items`. Add no task to build what the report says exists, and where `## Next Step` tells the team to close a task, say that it checks the code first. Never search for contradictions.
+
 **Take content from nowhere else**: not from git history, `git log`, `git show`, stashes, other branches, or deleted or renamed files; not from notes files, an agent memory or a session store; not from another feature's directory; not from a `bugs/` report, whose amendments belong to the bugfix extension (1.2). Running `git status` or `git diff` to check your own writes is fine. Reading git to obtain the drift or an artifact's earlier text is not.
 
 ---
@@ -168,7 +170,7 @@ Note the shape of each rule for 1.1. It **forbids** something; it **requires a s
 | **Flow-forward** | completed artifacts are immutable, and a change means a new feature directory | **writes nothing**, on every run, one during delivery included |
 | Another one, or none | | works normally |
 
-- **A MUST-level rule that forbids amending a completed feature's artifacts works as flow-forward**, whichever model is named beside it.
+- **A MUST-level rule that forbids amending a completed feature's artifacts works as flow-forward** for a completed feature, whichever model is named beside it. A feature is completed when its spec's `**Status**` says so, when the changelog has an entry for it, or when every task outside the Convergence phases is `[X]` or `CANCELLED` and none is reopened. The rule does not reach any other feature.
 - **Different models for different features**: apply the one that governs this feature. When the constitution and the artifacts do not show which one that is, none is stated for it: quote the passage in the approval question and reconcile what the team approves.
 
 Under flow-forward, ask no Step 2 question, withhold every item (Step 2, **Withheld items**), and still print the full report.
@@ -555,7 +557,7 @@ Print the final report with every section below, in this order. Write "None" in 
 - **T046**: Update router in `src/router/index.ts`
 - **T047**: Integration test: navigate to Settings in `tests/integration/navigation.test.ts`
 
-[Then the open tasks this run updated, each with `(updated)`. On a re-run, what was already present and left unchanged, or "Already applied; no changes". When shipped drift left no work, say so.]
+[Then the open tasks this run updated, each with `(updated)`. On a re-run, what was already present and left unchanged, or "Already applied; no changes". A task that records a withheld item stands under `## Approval` only. When shipped drift left no work, say so.]
 
 ## Outstanding Items
 [Everything this run noticed and did not act on:
@@ -594,8 +596,8 @@ Print the final report with every section below, in this order. Write "None" in 
 3. An unresolved conflict withheld an item → resolve the conflict, then run this command again for that item. On its own, such an item is no reason to recommend implement or converge.
 4. A scope modifier kept content out of an artifact → run this command again with the same report and that artifact in scope, before converge, which would otherwise compare the code with artifacts that do not state this drift.
 5. A step below recommends plan, tasks, implement or converge, and `{SCRIPT}` did not report this feature (0.1) → make this feature the active one first, because those commands take no feature path: they work on the active feature, and here that is another one or none. Set `feature_directory` in `.specify/feature.json` to this feature's directory, or change `SPECIFY_FEATURE_DIRECTORY` when it is set, because it wins over the file. This command changes neither.
-6. The plan was significantly updated → `__SPECKIT_COMMAND_PLAN__` to review the architecture.
-7. Open tasks with this run's slug remain, whether this run added, updated or found them → `__SPECKIT_COMMAND_IMPLEMENT__` to execute them. Do not count tasks that a step above tells the team to close, or that record a withheld item: for those, the warning already says when implement follows.
+6. This run changed the plan's `Summary` or `Technical Context` → `__SPECKIT_COMMAND_PLAN__` to review the architecture.
+7. Open tasks with this run's slug remain, whether this run added, updated or found them → `__SPECKIT_COMMAND_IMPLEMENT__` to execute them. Do not count tasks that a step above tells the team to close, or that record a withheld item: for those, the warning already says when implement follows. Implement carries out the other open tasks in the file too, so name them by ID in this step, without advice about them.
 8. Implement is recommended, or an artifact changed, or the approval answer left an item out, or at least one approved item was already applied → `__SPECKIT_COMMAND_CONVERGE__` to check the code against the artifacts, after implement when implement is recommended. The list never ends at implement.
 9. Step 8 applies and `tasks.md` does not exist after this run → say that converge stops with an error without that file, and put these before it: `__SPECKIT_COMMAND_TASKS__` to create the file; the team checks the new list and marks the tasks whose work already exists; `__SPECKIT_COMMAND_IMPLEMENT__` for the tasks that remain, because converge runs only after implement has run on the current list. When a step above recommends running this command again, that run can create the file, so recommend `__SPECKIT_COMMAND_TASKS__` only for the case that it is still missing. Never recommend it for a `tasks.md` that exists, because it generates the file anew.
 10. The changelog has an entry for this feature (0.2) and the archived copy is stale → `__SPECKIT_COMMAND_ARCHIVE_RUN__ specs/###-feature-name` to refresh project memory, which updates the existing record. The copy is stale when this run changed an artifact, or when a revision note in `spec.md` or `plan.md` is dated after the archive date. A note's date is the latest one it carries: its heading date, bare or bracketed, or a later date on its `Approved:` line.
