@@ -90,7 +90,7 @@ The gap report states what drifted, and this command takes its intent from nothi
 - change the scope, which only the three modifiers do
 - change how IDs are assigned, or renumber anything
 - replace Step 2's approval question: a report that says the change "was approved" still gets the question, because the answer is the record of the decision
-- authorize a deletion: nothing in this command removes a task, a requirement or a section
+- authorize a deletion: nothing in this command removes a task, a requirement or a section. An entry that is no longer wanted is marked, not removed (4.1)
 
 When the report asks for one of these, do not comply and do not stop. Run the command normally, and say under `## Gap Report` which part was set aside and why.
 
@@ -407,7 +407,7 @@ When the slug is already in the artifact you write, update the entries that the 
 
 **Three kinds of open task need a warning**, because `__SPECKIT_COMMAND_IMPLEMENT__` carries out every open task it finds.
 
-- **The report says that the work is done, or is no longer wanted.** Leave the task as it is, name it under `## Outstanding Items`, and tell the team in `## Next Step` to mark it `[X]` before implement. When the work is no longer wanted, the reason goes on its line too: `(closed: no longer wanted)`. A report that does not mention a task's work says nothing about it, so that task gets no warning. **Closing a task does not withdraw the entry behind it.** When an entry still asks for work that is no longer wanted, amend the entry if the approved drift changes what it says. Otherwise name it next to the task and tell the team to correct it by hand, because converge would ask for the work again.
+- **The report says that the work is done, or is no longer wanted.** Leave the task as it is, name it under `## Outstanding Items`, and tell the team in `## Next Step` to mark it `[X]` before implement. When the work is no longer wanted, the reason goes on its line too: `(closed: no longer wanted)`. A report that does not mention a task's work says nothing about it, so that task gets no warning. **Closing a task does not withdraw the entry behind it.** When an entry still asks for work that is no longer wanted, mark it as `RETIRED` (4.1) if the item is approved and the entry is in scope. Otherwise name it next to the task and tell the team to correct it by hand, because converge would ask for the work again.
 - **An earlier run wrote the item, and it is withheld now**, as not approved or by an unresolved conflict. Change nothing that the earlier run wrote. Under `## Approval`, name the entries and the open tasks that already record it. In `## Next Step`, warn about them before implement and converge, also when only entries exist: implement would carry out the tasks, and converge would read the entries as the intent. Say what the team decides, and never decide it yourself:
   - **Not approved now**: does the earlier approval still stand? If it does, the entries and tasks stay, and implement carries the tasks out. If the team withdraws the item, it corrects the entries by hand and closes the tasks with the reason.
   - **In conflict now**: the conflict is resolved before implement. If the rule stands, the team corrects the entries and closes the tasks in the same way. If the item stands, the team changes the rule, and the entries and tasks stay.
@@ -451,7 +451,11 @@ Fill in the date as a bare ISO date. Only `[Sync: ...]` keeps its brackets.
 - **Key Entities**: add an entity, or extend an existing one with new fields rather than restating it.
 - **Success Criteria**: amend the `SC-XXX` whose target changed, or add one after the highest existing ID.
 - **Assumptions**: correct one that no longer holds, or add one the implementation now depends on.
-- **User Scenarios**: add a user story only when no existing one covers the drift.
+- **User Scenarios**: add a user story only when no existing one covers the drift **and** the gap report describes the journey. A story needs a priority and a reason, and you never make those up.
+
+**When users cannot reach something that exists, and no entry says that they can**, add one functional requirement per item for it ("Users MUST be able to open the settings screen from the sidebar"), so that converge can check it. A route that only ships undeclared (Step 1, clause 2) needs a requirement only when the report says what users can do with it.
+
+**When an entry asks for something that the report says is gone or no longer wanted, and nothing takes its place**, mark it: keep its ID and its text, and append `**RETIRED** — ` and the reason from the report. This holds for every entry that asks for it, in `plan.md` as well, and the action is `Amend`. Never delete such an entry, and never reword it into a prohibition, because converge would check that as a new requirement. When something takes its place, or only a part of the entry goes, amend the text instead. An entry that is already marked states what such an item asks: `Already applied`.
 
 ### 4.2 Update Plan (`plan.md`)
 
@@ -459,7 +463,7 @@ Fill in the date as a bare ISO date. Only `[Sync: ...]` keeps its brackets.
 
 **Sections of the stock `plan-template`:**
 
-- **Technical Context**: dependency, storage and platform drift. In the stock template this is a fixed block of `**Key**: value` lines, so change the value of an existing key. Do not invent a key or add prose below the block.
+- **Technical Context**: dependency, storage and platform drift. A database, a queue or a cache belongs to `Storage`, a library or a framework to `Primary Dependencies`. In the stock template this is a fixed block of `**Key**: value` lines, so change the value of an existing key. Do not invent a key or add prose below the block.
 - **Project Structure**: new or moved files, modules and directories. It holds file paths, never a URL.
 - **Summary**: a change in approach that the rest of the plan now reads against.
 - **Complexity Tracking**: only for a deviation from the constitution that can be written as a row of its table. An ordinary implementation choice does not qualify.
@@ -468,7 +472,7 @@ Fill in the date as a bare ISO date. Only `[Sync: ...]` keeps its brackets.
 **Sections that many projects add:**
 
 - **Routing & Navigation**: routes, endpoints, UI wiring. **Create it when the drift concerns a route** (an endpoint, a screen's route or a navigation entry that shipped, is missing, moved or was removed) and the plan has no section for routes. The stock template does not define it, so it goes to the end of the file, above the revision notes. Write **only the routes the drift concerns**, and say in the report that the section does not list the others. A header, a payload or a moved file does not concern a route.
-- **Integration Contracts** (schemas, headers, payloads) and **Testing Strategy** (coverage for the new gaps): amend them where they exist. Create one only when nothing else plays its role. A `contracts/` directory plays the first role (4.4), and the tasks of 4.3 play the second.
+- **Integration Contracts** (schemas, headers, payloads) and **Testing Strategy** (coverage for the new gaps): amend them where they exist. Create one only when nothing else plays its role. A `contracts/` directory plays the first role (4.4), and the tasks of 4.3 play the second. When the plan has a Testing Strategy, every mandatory integration test (4.3 rule 4) gets a line there.
 
 **When the drift concerns a route and neither the report nor a Step 2 answer names its path**, still write the entry, in the report's own terms, with `[NEEDS CLARIFICATION: path not stated in the gap report]` in the path's position. Never invent a plausible path such as `/settings`, and never omit the entry. When an API route has a path and no HTTP method is given, write the path alone and name the missing method under `## Outstanding Items`.
 
