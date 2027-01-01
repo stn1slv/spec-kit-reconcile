@@ -12,11 +12,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 import urllib.request
 from pathlib import Path
-
-from specify_cli.extensions import ExtensionManifest
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURE = ROOT / "tests" / "fixture" / "project"
@@ -24,17 +23,26 @@ SPECIFY = shutil.which("specify", path=str(Path(sys.executable).parent)) or shut
 
 # One agent per output layout: skills, slash-command Markdown, and TOML.
 # The script type changes which core scripts the command must point to.
+# The file name is part of the check: an agent that moves to another layout
+# would otherwise leave its old layout untested without a failure.
 INSTALLS = [
-    ("claude", "sh"),
-    ("copilot", "ps"),
-    ("codex", "py"),
-    ("gemini", "sh"),
-    ("cursor-agent", "sh"),
+    ("claude", "sh", "SKILL.md"),
+    ("copilot", "ps", "SKILL.md"),
+    ("codex", "py", "SKILL.md"),
+    ("opencode", "sh", "speckit.reconcile.run.md"),
+    ("gemini", "sh", "speckit.reconcile.run.toml"),
 ]
+
+# Everything an installed copy may hold. A new file in the repository root
+# belongs either here or in .extensionignore.
+INSTALLED = {"extension.yml", "commands", "README.md", "CHANGELOG.md", "LICENSE", ".specify-dev"}
+
+# Spec Kit renders any __SPECKIT_COMMAND_<NAME>__ token, a misspelled one too.
+COMMAND_TOKENS = {"SPECIFY", "PLAN", "TASKS", "IMPLEMENT", "CONVERGE", "RECONCILE_RUN", "ARCHIVE_RUN"}
 
 
 def run(*args, cwd):
-    return subprocess.run(args, cwd=cwd, capture_output=True, text=True, check=False)
+    return subprocess.run(args, cwd=cwd, capture_output=True, text=True, check=False, timeout=120)
 
 
 def raw_url(url):
@@ -43,13 +51,15 @@ def raw_url(url):
     return re.sub(r"^https://github\.com/([^/]+/[^/]+)/?$", r"https://raw.githubusercontent.com/\1/HEAD/README.md", url)
 
 
-def version():
-    return ExtensionManifest(ROOT / "extension.yml").version
+def load_manifest():
+    # Imported here so that the link check runs without Spec Kit.
+    from specify_cli.extensions import ExtensionManifest
+    return ExtensionManifest(ROOT / "extension.yml")
 
 
 class ManifestTests(unittest.TestCase):
     def test_manifest_is_valid(self):
-        manifest = ExtensionManifest(ROOT / "extension.yml")
+        manifest = load_manifest()
         self.assertEqual(getattr(manifest, "warnings", []), [])
         for command in manifest.commands:
             self.assertTrue((ROOT / command["file"]).is_file(), command["file"])
@@ -57,19 +67,26 @@ class ManifestTests(unittest.TestCase):
     def test_version_matches_changelog_and_readme(self):
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         latest = re.search(r"^## \[(\d+\.\d+\.\d+)\]", changelog, re.MULTILINE).group(1)
-        self.assertEqual(latest, version())
+        version = load_manifest().version
+        self.assertEqual(latest, version)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertEqual(set(re.findall(r"tags/v(\d+\.\d+\.\d+)\.zip", readme)), {version()})
+        self.assertEqual(set(re.findall(r"tags/v(\d+\.\d+\.\d+)\.zip", readme)), {version})
+
+    def test_command_tokens_are_known(self):
+        command = (ROOT / "commands" / "reconcile.md").read_text(encoding="utf-8")
+        tokens = set(re.findall(r"__SPECKIT_COMMAND_(\w+?)__", command))
+        self.assertTrue(tokens)
+        self.assertLessEqual(tokens, COMMAND_TOKENS)
 
 
 class InstallTests(unittest.TestCase):
     def test_install_per_agent(self):
-        for integration, script in INSTALLS:
+        for integration, script, filename in INSTALLS:
             with self.subTest(integration=integration, script=script):
                 with tempfile.TemporaryDirectory() as tmp:
-                    self.check_install(Path(tmp) / "demo", integration, script)
+                    self.check_install(Path(tmp) / "demo", integration, script, filename)
 
-    def check_install(self, project, integration, script):
+    def check_install(self, project, integration, script, filename):
         init = run(SPECIFY, "init", project.name, "--integration", integration,
                    "--script", script, "--ignore-agent-tools", cwd=project.parent)
         self.assertEqual(init.returncode, 0, init.stdout + init.stderr)
@@ -81,14 +98,19 @@ class InstallTests(unittest.TestCase):
         names = {entry.name for entry in installed.iterdir()}
         self.assertLessEqual(
             {"extension.yml", "commands"}, names)
-        self.assertFalse(names & {"tests", "assets", ".git", ".github", ".claude"}, names)
+        self.assertLessEqual(names, INSTALLED)
 
         # The rendered command has no unresolved token and no repo-relative path.
-        rendered = self.rendered_command(project)
+        path, rendered = self.rendered_command(project)
+        self.assertEqual(path.name, filename)
+        if path.suffix == ".toml":
+            tomllib.loads(rendered)
+            self.assertNotIn("$ARGUMENTS", rendered)
         for leftover in ("__SPECKIT_COMMAND_", "{SCRIPT}", "../../scripts/"):
             self.assertNotIn(leftover, rendered)
         # Spec Kit rewrites a relative path that names an installed directory.
         # The examples in the prompt must survive as written.
+        self.assertNotIn(".specify/extensions/reconcile/", rendered.replace("<!-- Config: .specify/extensions/reconcile/ -->", ""))
         for example in ("`tests/integration/navigation.test.ts`", "`src/router/index.ts`"):
             self.assertIn(example, rendered)
 
@@ -108,8 +130,8 @@ class InstallTests(unittest.TestCase):
             if Path(base) == project:
                 dirs[:] = [name for name in dirs if name not in (".specify", ".git")]
             found += [Path(base) / name for name in files]
-        texts = [path.read_text(encoding="utf-8") for path in found if "reconcile" in str(path.relative_to(project))]
-        texts = [text for text in texts if "Implementation Auditor" in text]
+        texts = [(path, path.read_text(encoding="utf-8")) for path in found if "reconcile" in str(path.relative_to(project))]
+        texts = [(path, text) for path, text in texts if "Implementation Auditor" in text]
         self.assertEqual(len(texts), 1, found)
         return texts[0]
 

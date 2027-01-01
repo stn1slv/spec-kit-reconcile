@@ -102,6 +102,6 @@ Where a requirement is *changing* rather than drifting, meaning the product deci
 
 ## Tests
 
-`tests/fixture/` holds a minimal spec-kit project with deliberate traps and a pre-registered `EXPECTATIONS.md`. A test runner is a fresh agent given only `commands/reconcile.md` and its own working copy; its output is compared to the expectations. Expectations for a round must land in a commit **before** that round's runs, so the claim "written first" is auditable.
+`tests/fixture/` holds a minimal spec-kit project with deliberate traps and a pre-registered `EXPECTATIONS.md`. A test runner is a fresh agent given only the installed form of the command and its own working copy; its output is compared to the expectations. Expectations for a round must land in a commit **before** that round's runs, so the claim "written first" is auditable.
 
 `tests/test_extension.py` holds the checks that need no model: the manifest, an installation per agent layout, the fixture's scripts and the README links. CI runs them on the oldest supported Spec Kit version and on the one the fixture is copied from. To run them locally, install `specify-cli` and call `python -m unittest discover -s tests -v`.

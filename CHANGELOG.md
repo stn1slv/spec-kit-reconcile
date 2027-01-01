@@ -7,17 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.3.2] - 2027-01-01
 
-Fixes from a two-reviewer pass over v1.3.1 against Spec Kit v1.5.1. Gaps the same review found in the behaviour on stock plans, `data-model.md`, `contracts/` and unattended runs are registered in the fixture and planned for v1.4.0.
+Fixes from a two-reviewer pass over v1.3.1 against Spec Kit v1.5.1, and from a review of the release branch. Gaps the same review found in the behaviour on stock plans, `data-model.md`, `contracts/` and unattended runs are registered in the fixture and planned for v1.4.0.
 
 - **Constitution rules are read from every section.** The command looked only under `Core Principles`, `Architecture Standards` and `Quality Gates`. The stock constitution also has `Governance`, and the project names the sections in between, so a MUST rule under `Security Requirements` was never checked. Rules about the constitution itself or the review process produce no finding, and an unfilled constitution template is reported as such and states no rule.
 - **Constitution-only is a known persistence model.** Spec Kit added it as a fourth model. The run reconciles normally under it, because the files still exist.
+- **A rule that forbids amending completed features works as flow-forward**, whichever model the constitution names. When the constitution gives different features different models, the one that governs the named feature applies.
 - **`Approved:` no longer contradicts itself.** One line allowed "approve all" and another forbade naming an item held back by an unresolved conflict. "approve all" is now written only when nothing was withheld.
-- **A tasks-only approval is disclosed where the report is written.** Step 4 required `## Scoping` to say that the printed `## Approval` section is the only record, but the Step 5 template did not mention it.
-- **A trailing modifier is always explained.** The Step 5 template now says outright that `## Scoping` must state that the final words were read as a scope modifier. The first J2 run of this release scoped correctly but did not say so.
+- **A tasks-only approval is disclosed where the report is written.** Step 4 required `## Scoping` to say that the printed `## Approval` section is the only record, but the Step 5 template did not mention it. The rule now also covers a feature whose existing note does not carry the approval of the new tasks.
+- **A trailing modifier is always explained.** The Step 5 template now says outright that `## Scoping` must state that the final words were read as a scope modifier. The first J2 run of this release scoped correctly but did not say so. A modifier inside quotation marks or backticks is report text, which the command recommended without defining it.
 - Smaller fixes: a section appended at the end of a file goes above the revision notes; the list of preset strategies includes `replace-section`; the script reference no longer points to a line "above" that the installed command does not have.
 - README: the link to Spec Kit's persistence page works again, and a note says to state the model in the constitution when another extension locks delivered features, because this command does not read that extension's files.
-- **Automated checks without a model**: the manifest, an installation per agent layout on Spec Kit v0.16.2 and v1.5.1, unresolved tokens and paths in the installed command, the fixture's scripts, and README links (also weekly).
-- Fixture: Spec Kit scripts and templates refreshed to v1.5.1, which adds the template resolver; feature 004 adds a stock plan with `data-model.md` and `contracts/`; new cases M6 and N1 to N3.
+- **Automated checks without a model**: the manifest, an installation per agent layout on Spec Kit v0.16.2 and v1.5.1, the files an installation copies, command tokens and paths in the installed command, the fixture's scripts, and README links (also weekly).
+- Fixture: Spec Kit scripts and templates refreshed to v1.5.1, which adds the template resolver; feature 004 adds a stock plan with `data-model.md` and `contracts/`; new cases J4, J5, M6 to M8 and N1 to N4.
 
 ## [1.3.1] - 2026-10-13
 
