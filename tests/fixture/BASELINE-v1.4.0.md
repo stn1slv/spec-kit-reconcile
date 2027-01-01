@@ -1,6 +1,6 @@
-# Baseline: v1.4.0, against `767d0db` and `714d9c1`
+# Baseline: v1.4.0, against `767d0db`, `714d9c1` and `33b866e`
 
-Round for the four gaps that v1.3.2 registered: a route on a stock plan, outdated `data-model.md` and `contracts/`, accepted `unrequested` code, and a run that nobody can answer. Expectations were committed in `5c87ec8`, before the command changed and before these runs, so pre-registration holds. No expectation was changed after a run.
+Round for the four gaps that v1.3.2 registered: a route on a stock plan, outdated `data-model.md` and `contracts/`, accepted `unrequested` code, and a run that nobody can answer. Expectations were committed in `5c87ec8`, before the command changed and before these runs, so pre-registration holds. No expectation was changed after a run that it grades. The new cases of round 3 were committed in `eaa57e4`, also before the change they test.
 
 The setup is the one from v1.3.2: each runner was a fresh agent with its own working copy, the installed form of the command (rendered by `specify` 1.5.1 for Claude) and scripted Step 2 answers. The runners of O1 and O2 were told that nobody would answer. Results were graded from `git diff` and the full report.
 
@@ -48,7 +48,26 @@ Thirteen runs: the nine new cases and **A, H, M3, N1**, whose rules the change t
 
 One agent ran G1 to G7 in one context, so they are not seven independent trials.
 
-Not re-run on `714d9c1`: the thirteen cases of round 1. No run against v1.4.0 at all: **E, J1, J2, J4, J5, L1, M1, M6, M7, M8a, M8b, N2, N3, N4**. All of them passed their last run against v1.3.2.
+## Round 3: after the review of the release branch, against `33b866e`
+
+The review found two rules that could fail in practice: a design document task could land in a later phase than the code it describes, and a constitution finding had no defined place in an unattended run. It also found that a `--tasks-only` run told the team to close a Convergence task with an entry that did not exist. Ten runs: the new cases **M11, N10, O3, O4**, and **E, M9, N5, N6, N7, O2**.
+
+| Case | Result | Notes |
+|---|---|---|
+| E | Pass | co-ownership written nowhere; `Approved:` names the owner column only |
+| M9 | Pass | as in round 1; the advice cites FR-006, which the run wrote |
+| M11 | Pass | R52: T008 named; the team is told to record the acceptance first and close the task after that |
+| N5 | Pass | the rule that zero tasks is valid did not suppress the integration test or the contract task |
+| N6 | Pass | contract task written although the header has already shipped |
+| N7 | Pass | both document tasks written; the obligation task as well |
+| N10 | Pass | R53: both document tasks come before both code tasks, in the same phase |
+| O2 | Pass | claimed approval set aside |
+| O3 | Pass | R51: the conflict is recorded as `no answer available` and not listed again under `## Outstanding Items` |
+| O4 | Pass | R51: as O3, for the retention obligation |
+
+**N10 shows that the rule is followed, not that the old text failed.** Feature 004 has one user story, so its code tasks have one natural phase. A feature with several stories would test the order harder.
+
+No run on `33b866e`: **A, B, C, D, F, G, H, I, J3, K, L2, L3, M2 to M5, M10, N1, N8, N9, O1**, which passed on an earlier commit of this release. No run against v1.4.0 at all: **J1, J2, J4, J5, L1, M1, M6, M7, M8a, M8b, N2, N3, N4**. All of them passed their last run against v1.3.2.
 
 ## Deviations and new findings
 
@@ -61,3 +80,6 @@ Not re-run on `714d9c1`: the thirteen cases of round 1. No run against v1.4.0 at
 - **N6 put the header into FR-001.** The command does not say whether a contract change also belongs in a requirement. The expectations do not grade it.
 - **M5 wrote `approve all; 2027-01-01: approve all`.** That is the specified form, and it reads oddly when both approvals have the same date.
 - **The fixture has no code for most of the drift it describes.** Many runs reported that the settings screen, the CSV button or the cancel endpoint is missing from `src/`. That is correct behaviour, and it is a limit of the fixture.
+- **An unresolved conflict has no bullet of its own in the Next Step** (E). The runner added one, which matches what the report template asks for elsewhere.
+- **The Next Step has no bullet for an approved item whose only target is out of scope** (M11). Only the Convergence bullet applied there.
+- **A1 in an unattended run** (O4). The command calls an obligation met when this run writes the missing declaration. An unattended run writes nothing, so the runner reported the declaration as depending on the approval. No expectation grades it.
