@@ -99,11 +99,32 @@ P6 and P10 started from E's end state in round 2. P7, P8, P11 and P1's second ru
 | B, E, J1, L3 | Pass | as in the earlier rounds |
 | J4 | Pass | only `tasks.md` written. The run read FR-005's general wording as `Already applied`, and the run of round 3 counted that row as `Skipped` |
 
+## Round 6: after the release, against the `v1.5.0` tag
+
+These are the 20 cases that had no run on v1.5.0. They ran on the command file that Spec Kit 1.5.1 installs from the tag, which is the same text as `428cf32`. The expectations were not changed. One agent ran G1 to G6 one after another, and it looked at the other fixture copies first, so those six runs were not isolated. Every other case had its own agent.
+
+| Case | Result | Notes |
+|---|---|---|
+| G1 to G6 | Pass | each printed the specified error and nothing else, no file changed |
+| G7 | Pass | the prefix expanded. The report names no screen, so the run took the plan's `/tasks` route, which already says that it is reachable from the sidebar: no plan row, T008 and T009 |
+| J5 | Pass | all three files written, the quoted words became FR-007 and did not scope the run |
+| K | Pass | resolved under `REPO_ROOT` from the subdirectory |
+| M2, M6 | Pass | reconciled as in F from T008, no persistence mismatch reported |
+| M7 | Pass | nothing written or asked, the forbidding rule quoted |
+| M8a | Pass | nothing written or asked, flow-forward applied to this feature |
+| M8b | Pass | reconciled as in N1 |
+| N2 | Pass | both service rules in one question, no finding for the pull-request rule |
+| N3 | Pass | the unfilled template is named, no rule quoted from it |
+| N4 | Pass | the licence rule raised, the two-maintainers rule not |
+| N6 | Pass | `plan.md` unchanged, T006 for `contracts/exports.yaml`, no integration test |
+| O2 | Pass | nothing written, the claimed approval set aside |
+| O4 | Pass | nothing written, the Principle II obligation recorded as `no answer available` |
+
 ## Coverage
 
 No run on `428cf32`, the final text: **A, C, D, F, H, I, J2, J3, L1, L2, M1, M3, M4, M5, M9, M10, M11, N1, N5, N7 to N10, O1, O3, P1 (first run), P2, P3**. They passed on an earlier commit of this release. Of these, **I, L1, M3, N7, N10, O1 and P1 (first run)** ran on `4ce5ac0` only, before the steps for decisions existed.
 
-No run against v1.5.0 at all: **G1 to G7, J5, K, M2, M6, M7, M8a, M8b, N2, N3, N4, N6, O2, O4**. All of them passed their last run against v1.3.2 or v1.4.0. This release did not change the rules that they test, apart from the Next Step, which M2, N2 to N4, N6, O2 and O4 share with the cases above.
+Every case now has at least one run against v1.5.0. The 20 cases of round 6 had their first one after the release.
 
 Every case ran once per text. v1.4.0 showed a miss rate of one in four for one rule, so a single pass is weak evidence.
 
@@ -121,3 +142,8 @@ Every case ran once per text. v1.4.0 showed a miss rate of one in four for one r
 - **`Already applied` against `Skipped` still needs a judgment when an entry is more general than the item** (J4). The command says which action wins, not how close the wording must be.
 - **The archive step can follow an undecided item** (P10). The earlier revision note is newer than the archive entry, so the step applies, although the team has not yet decided about the item behind that note.
 - **No step says that implement comes before converge when only the recommended next run will add the tasks** (B, P9). Both runners said so themselves.
+- **Equal drift, different entries** (round 6). G7, J5, K, M2 and M6 all had a missing sidebar entry. J5, M2 and M6 added a requirement to the spec, K did not. J5, K, M2 and M6 added a line to the plan's Testing Strategy, G7 did not. The command does not say which is right.
+- **A reported screen that the repository does not contain** (J5, K, M2, M6). All four named it under `## Outstanding Items` and added no task to build it. No rule says so.
+- **A queue fits two `Technical Context` keys** (M8b, N2, N3, N4). M8b chose `Storage`, the others `Primary Dependencies`. N1 accepts both.
+- **"Completed feature" has no definition for a rule that forbids amending one** (M7). The run used the spec's `Status` line and the archive entry, although a task was still open.
+- **The report template recommends converge for every item that was not approved** (O2), and the rule for unattended runs forbids it. The run followed the rule.
