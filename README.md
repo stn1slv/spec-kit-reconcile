@@ -13,11 +13,11 @@ It is optional, opt-in reconciliation that sits outside the core workflow, as Sp
 ## Features
 
 - **Gap report input**: Free-form notes about what was missed or changed during implementation. The report steers the run without overriding it. It can direct attention and emphasis, but it cannot widen the source boundary, skip a check, change the scope, renumber anything, or authorize a deletion. Ask for one of those and the command refuses that part, finishes the run anyway, and names the refusal in its report. The report is also echoed verbatim, so every run stays auditable.
-- **Bounded inputs**: The command declares every file it may take content from. Git history, deleted files, another feature's spec directory, bug reports and agent memory stores are not sources. It may read the repository's own source files, read-only, for exactly one purpose: turning a described target ("the sidebar") into a real path. No task path is ever invented. When none resolves, the task names its target without a path and the omission is reported, because a task pointing at a file that does not exist gets discovered during implementation, while an honest one gets discovered during review. A route the report never names is handled the same way: the plan entry records the drift and marks the path position `[NEEDS CLARIFICATION]` instead of guessing a plausible URL.
-- **Full spec coverage**: Amends whichever sections the drift reaches, among Functional Requirements, Acceptance Scenarios, Edge Cases, Key Entities, Success Criteria and Assumptions, and leaves the rest alone. Where the drift reaches a section the file lacks, the command creates it in the position the template puts it and reports the creation.
+- **Bounded inputs**: The command declares every file it may take content from. Git history, deleted files, another feature's spec directory, bug reports and agent memory stores are not sources. It may read the repository's own source files, read-only, for exactly one purpose: turning a described target ("the sidebar") into a real path. No task path is ever invented. When none resolves, the task names its target without a path and the omission is reported, because a task pointing at a file that does not exist gets discovered during implementation, while an honest one gets discovered during review. A route path is never guessed either. When the report concerns a route without naming its path, the run asks you for it. Without an answer, the plan entry records the drift and marks the path position `[NEEDS CLARIFICATION]`.
+- **Full spec coverage**: Amends whichever sections the drift reaches, among Functional Requirements, Acceptance Scenarios, Edge Cases, Key Entities, Success Criteria and Assumptions, and leaves the rest alone. When users cannot reach a screen that exists and the spec does not say that they can, the run adds one requirement for it, and no user story that nobody described. Where the drift reaches a section the file lacks, the command creates it in the position the template puts it and reports the creation.
 - **Previewed targets**: Before any edit, the run prints a target table naming the existing item each amendment will land on, by ID or by quoted phrase, with the counts behind it. Without that preview the same choice made twice can come out two different ways, and a zero stays ambiguous when it needs to read as "examined and found nothing to amend" rather than "did not look".
 - **Remediation tasks**: New `T###` entries in `tasks.md`, continuing whatever numbering convention the file already uses, and never marked `[P]`. They land under the existing phase heading that covers the affected story, or under a `## Remediation: Gaps` section when no phase does.
-- **Safe to re-run**: Tasks carry a `[Sync: ...]` tag, and revision notes carry the same slug plus the list of items they touched. A refined version of the same gap report updates the earlier result instead of duplicating it, and a re-run amends the same entries instead of finding them again by prose. Idempotency is judged per artifact, so a scope-limited run is not mistaken for a completed one. What is already on disk is counted as `already applied`. When a later report says that the work of an open task is done, or when you do not approve an item that an earlier run wrote, the run changes nothing for it and warns you before `/speckit.implement`, which carries out every open task.
+- **Safe to re-run**: Tasks carry a `[Sync: ...]` tag, and revision notes carry the same slug plus the list of items they touched. A refined version of the same gap report updates the earlier result instead of duplicating it, and a re-run amends the same entries instead of finding them again by prose. A similar gap in another place counts as new drift and gets its own slug. Idempotency is judged per artifact, so a scope-limited run is not mistaken for a completed one. What is already on disk is counted as `already applied`. When a later report says that the work of an open task is done, or when you do not approve an item that an earlier run wrote, the run changes nothing for it and warns you before `/speckit.implement`, which carries out every open task.
 - **Explicit approval**: Before any edit, the run lists the drift items it found and asks which ones the team approves reconciling into the artifacts: for a behaviour change, that the shipped behaviour is now intended; for missing work, that the gap should be recorded and remediation tasks added. An item you do not approve is written nowhere, and the report recommends `/speckit.converge` for it, which checks the code against the artifacts as they stand. A gap report saying "approved" does not skip the question, so every run that writes needs a person. When nobody can answer, for example in CI or in a workflow step, the run writes nothing, prints the questions and the full report, and recommends running it again with a person present. Under a flow-forward constitution nothing is asked or written. The approved items are recorded on an `Approved:` line in each revision note, so the decision stays on record next to the edits it allowed.
 - **Respects the persistence model**: When the constitution states that the project uses flow-forward, where completed artifacts are immutable, the run writes nothing and recommends a new feature directory instead. This holds on every run, including one during delivery, because under that model any change goes into a new feature directory. Under any other model, or when none is stated, it reconciles normally. The constitution is the only place the run looks for the model: it does not read the lock file or settings of another extension, such as [`flow-forward`](https://github.com/solve-for-x-labs/spec-kit-flow-forward). If your team locks delivered features with such an extension, state the model in the constitution too. If an open `/speckit.converge` task was written against an entry the run amends, or one an earlier run amended under the same slug, the run names that task so the team can resolve it before implementing. The same applies to a task marked `unrequested` whose code the team has now accepted, because implement could remove that code.
 - **Back to delivery**: The "Next Step" routes to `/speckit.converge` whenever an artifact changed, after `/speckit.implement` when open remediation tasks remain, so converge checks the code against the updated artifacts. These commands work on the project's active feature and take no path. When the feature you reconciled is not the active one, the Next Step says how to switch first. It also says when converge cannot run yet because the feature has no `tasks.md`.
@@ -25,7 +25,7 @@ It is optional, opt-in reconciliation that sits outside the core workflow, as Sp
 - **Outdated design documents**: `data-model.md` and the files in `contracts/` are read and never edited. When accepted drift makes one of them outdated, the report names the entry and `tasks.md` gets a task to update it, because `/speckit.implement` reads these files and could bring the old shape back.
 - **Enforced verification**: Any wiring or navigation gap the run discovers gets a mandatory integration test task.
 - **Constitution compliance**: Reads MUST rules from every section of the constitution and checks the ones the drift reaches, in the three ways a MUST rule can fail. A *conflict* is a remediation item that contradicts a rule; you are asked about it, and one left unresolved withholds that item alone while the rest of the gap report is reconciled and the run completes. An *unmet obligation* is a rule requiring a statement the feature never makes. You are asked, it never withholds anything, and the command will not write the statement for you, since a remediation task directing the author to make it is the honest remedy. An *action-requiring* rule ("all API routes MUST have automated tests") is reported as unverified rather than flagged, because this command reads artifacts and cannot inspect a test run.
-- **Aware of other writers**: Other commands patch the same three files, and this one reads what they leave behind. Wording struck through by a bugfix patch is never restored, `**Bugfix**:` lines stay as metadata, and a task reopened by a bug counts as incomplete but is never repurposed. Entries a revision marked `RETIRED`, `SUPERSEDED by [ID]` or `CANCELLED` are read the same way: the marker records a decision somebody already made, so the amendment lands on the live entry and the marked one is reported instead of revived.
+- **Aware of other writers**: Other commands patch the same three files, and this one reads what they leave behind. Wording struck through by a bugfix patch is never restored, `**Bugfix**:` lines stay as metadata, and a task reopened by a bug counts as incomplete but is never repurposed. Entries a revision marked `RETIRED`, `SUPERSEDED by [ID]` or `CANCELLED` are read the same way: the marker records a decision somebody already made, so the amendment lands on the live entry and the marked one is reported instead of revived. The run writes one of these markers itself: when the report says that something the spec asks for is gone or no longer wanted, and nothing replaces it, the entry keeps its ID and text and gains `**RETIRED**` with your reason.
 - **Reporting**: Absolute paths throughout, a per-finding constitution disposition, an explicit sources declaration, and a conditional "Next Step" that routes to `/speckit.archive.run` when the reconciled feature has already been archived. The [`archive` extension](https://github.com/stn1slv/spec-kit-archive) is an optional companion, not a requirement. It owns both that command and the `.specify/memory/changelog.md` this check reads, so a project without it simply never sees the recommendation.
 
 ## Installation
@@ -33,14 +33,14 @@ It is optional, opt-in reconciliation that sits outside the core workflow, as Sp
 You can install this extension via the Spec-Kit CLI:
 
 ```bash
-specify extension add reconcile --from https://github.com/stn1slv/spec-kit-reconcile/archive/refs/tags/v1.5.0.zip
+specify extension add reconcile --from https://github.com/stn1slv/spec-kit-reconcile/archive/refs/tags/v2.0.0.zip
 ```
 *(Note: Replace the version in the link with the latest release version)*
 
 To upgrade an existing installation, add `--force`. Without it the CLI refuses to overwrite the installed version:
 
 ```bash
-specify extension add reconcile --from https://github.com/stn1slv/spec-kit-reconcile/archive/refs/tags/v1.5.0.zip --force
+specify extension add reconcile --from https://github.com/stn1slv/spec-kit-reconcile/archive/refs/tags/v2.0.0.zip --force
 ```
 
 `specify extension update` does not work for this extension, and will not in future: the community catalog is deliberately discovery-only (`install_allowed: false`), so `update` skips everything in it rather than pulling unvetted third-party code. `--from` with an explicit URL is the supported upgrade path. To find that URL without leaving the CLI:
@@ -90,7 +90,56 @@ Two core commands sit near this one, and the three take their intent from differ
 
 `converge` is part of the core delivery loop: it checks the code against the artifacts and appends the work that remains. This command is opt-in reconciliation provided by an extension: it records a discovery the team has decided to accept. After reconciling, run `converge` again, so it checks the code against the updated artifacts. A converge `unrequested` or `contradicts` finding is not a reason to run this command on its own, since converge's task already allows the team to review and justify the code or remove it. It becomes one only when the team decides that the behaviour the code shows should become the intended one. This command never writes into a `## Phase N: Convergence` section, so their outputs stay separable.
 
-Where a requirement is *changing* rather than drifting, meaning the product decided differently and an existing requirement is now wrong, neither command is the right one. That is a revision, and this command will not revive an entry a revision has already marked `RETIRED` or `SUPERSEDED`.
+Where a requirement is *changing* rather than drifting, meaning the product decided differently and an existing requirement is now wrong, neither command is the right one. That is a revision, and this command will not revive an entry a revision has already marked `RETIRED` or `SUPERSEDED`. The simple case is covered: a requirement that the team has already dropped, with nothing in its place, can be reported here and is marked `RETIRED`.
+
+## Customizing with a preset
+
+With Spec Kit 1.4.3 or newer, a [preset](https://github.com/github/spec-kit/blob/main/docs/presets/api.md) can replace one section of this command and leave the rest as it is. Use the strategy `replace-section` and name the section by its anchor in `selector`:
+
+```yaml
+provides:
+  templates:
+    - type: "command"
+      name: "speckit.reconcile.run"
+      file: "commands/design-documents.md"
+      strategy: "replace-section"
+      selector: "design-documents"
+```
+
+The file holds the new text without the heading. One preset can replace one section of this command, so use several presets for several sections. These anchors are stable: one is renamed or removed only in a major version, and the changelog says so.
+
+| Anchor | What the section decides |
+|---|---|
+| `user-input` | The input of the command, with the two sections below |
+| `input-parsing` | The feature path, the scope modifiers, and which input is rejected |
+| `gap-report-contract` | What the gap report may and may not ask for |
+| `allowed-sources` | Which files the run may take content from |
+| `setup` | The preparation, with the two sections below |
+| `resolve-paths` | How the run finds the repository, the feature and its files |
+| `load-context` | What is read first, which constitution sentences are rules, and the persistence model |
+| `gap-normalization` | How the report becomes numbered items, with the two sections below |
+| `constitution-rules` | How items are checked against the constitution |
+| `existing-markers` | How markers of other commands are treated, such as `RETIRED` or `**Bugfix**:` |
+| `clarify` | Which questions are asked, and when nobody can answer, with the section below |
+| `withheld-items` | What happens to an item that is not written |
+| `impact-map` | The preview before any edit |
+| `reconciliation` | The rules for every edit, with the eight sections below |
+| `re-runs` | How a second run finds and updates what an earlier run wrote |
+| `task-warnings` | Which open tasks the team is warned about |
+| `missing-sections` | Where a new section goes |
+| `revision-notes` | The note that records a run and its approval |
+| `update-specification` | The edits in `spec.md` |
+| `update-plan` | The edits in `plan.md` |
+| `update-tasks` | The remediation tasks: IDs, phase, paths and the mandatory integration test |
+| `design-documents` | What happens when `data-model.md` or `contracts/` is outdated |
+| `sync-impact-report` | The final report, with the section below |
+| `next-step` | Which command the report recommends next |
+| `done-criteria` | The last check before the report is printed |
+
+- **Replacing a section also replaces the sections inside it.** For example, `reconciliation` takes `re-runs` to `design-documents` with it, so choose the smallest section that holds the rule.
+- **Other sections refer to a section by its name.** Keep what they rely on, for example the **Exact paths** rule in `update-tasks`.
+- **Some sections protect your artifacts.** A replaced `clarify` or `allowed-sources` can remove the approval question or the limit on sources. Review such a preset with care.
+- **Install this extension first, and add the preset again after every update of it.** An update with `--force` writes the original section back, and `specify preset list` still shows the preset as enabled. Run `specify preset remove <id>`, and then `specify preset add` as you did the first time. Your text does not receive later corrections, so compare it with the new section before you add it again.
 
 ## Workflow
 

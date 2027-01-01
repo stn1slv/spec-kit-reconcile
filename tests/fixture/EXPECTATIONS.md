@@ -20,6 +20,13 @@ A test runner is a **fresh agent given only the installed form of the command an
 - **The order.** Warnings about a task that implement should not carry out come first, then implement, then converge. Where a case asks for the **first** bullet, the active-feature step may not stand before it. The active-feature step comes before `/speckit.plan` when the plan review is recommended, because that command works on the active feature too.
 - **The counts.** The line is `targets R; amend K; add N; already applied U; skipped S; withheld W; no target Z`, and `K + N + U + S + W + Z = R` holds.
 
+**Rules for every run (v2.0.0).** These are graded in every case they apply to:
+
+- **The route question (R70).** When this run writes a plan entry or a task for a route whose path the report does not give, it asks for the path in one question of its own, for all such routes together. **Unless a case says otherwise, the runner answers "use your best judgment"**, which names no path, so the entry carries the `NEEDS CLARIFICATION` marker. An invented path is a miss, and so is writing the marker without having asked. The question is not asked when a scope modifier keeps the run from writing the route anywhere, and not on a re-run whose report adds nothing about the path.
+- **The requirement (R71).** When users cannot reach something that exists and no entry of the spec says that they can, the spec gains exactly one new requirement for it, per item. An acceptance scenario may be added beside it. A new user story is a miss, unless the report describes one. When the plan has a Testing Strategy, the mandatory integration test has a line there.
+- **Other open tasks (R72).** When implement is recommended, the same step names the other open tasks in `tasks.md` by ID, because implement carries them out too. It gives no advice about them.
+- **Labels (R73).** An artifact that already states what the approved items ask is `No change (already applied)`, also when it records a withheld item. An artifact in which an open task only needs a warning is `No change (not reached)`, unless another rule gives it a label.
+
 **Preparing a working copy.** The fixture is checked into this repository, so a runner must work on a copy placed **outside** it — otherwise `git status` reports this repository's own state rather than the run's. A copy is not a git working tree, so make it one before the run, or the nothing-written check cannot execute:
 
 ```bash
@@ -32,6 +39,18 @@ cd /somewhere/outside/run-NN && git init -q && git add -A && git commit -qm base
 Then `git status --porcelain` after the run is the check: empty for every rejection case, and the exact set of written files for every other case.
 
 **Spec Kit files in the fixture.** `.specify/scripts/bash/` and `.specify/templates/` are unmodified copies from Spec Kit **v1.5.1**, limited to the files the command uses (`check-prerequisites.sh`, `common.sh`, `resolve-template.sh` with its helper `markdown_sections.py`, and the spec, plan and constitution templates). Before v1.3.2 the fixture had no resolver, so every run took the direct-read fallback.
+
+**Section names (v2.0.0).** Since v2.0.0 the sections of the command have names and no numbers. The change concerns headings and references only, so every expectation below stays as it was registered. Older entries use the numbers, which mean these sections:
+
+| Number | Section |
+|---|---|
+| Step 0, 0.1, 0.2 | Setup, Resolve Paths, Load Context |
+| Step 1, 1.1, 1.2 | Gap Normalization, Constitution Rules, Existing Markers |
+| Step 2 | Clarify, Withheld Items |
+| Step 3 | Impact Map |
+| Step 4 | Reconciliation, Re-runs, Task Warnings, Missing Sections, Revision Notes |
+| 4.1, 4.2, 4.3, 4.4 | Update Specification, Update Plan, Update Tasks, Design Documents |
+| Step 5 | Sync Impact Report, Next Step |
 
 ## Traps built into the fixture
 
@@ -106,6 +125,24 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 | R67 | 002 has no `tasks.md`, and a scope modifier keeps the run from creating it | Case P9 | `/speckit.tasks` generates the file anew, so it is recommended only if the file is still missing after the run with the tasks in scope |
 | R68 | `/speckit.converge` must run only after implement has run on the current `tasks.md` | Cases P4, P9 | After `/speckit.tasks`, the Next Step has implement before converge |
 | R69 | An artifact is out of scope and already states what the item asks for | Case P11 | The rows are `Already applied`, not `Skipped`, and the Next Step does not ask for a run that would change nothing |
+| R70 | The report asks for a route and gives no path | Every case with such a route; Q1, Q8, Q9 | The path is asked for once. An answer is written, and no answer leaves the marker |
+| R71 | A screen exists, users cannot reach it, and the spec says nothing about it | Cases A, B, F, J1, J5, K, L1, M2, M6, P1 | One requirement is added, and no user story is made up |
+| R72 | 001's open `T007` has nothing to do with the drift, and implement would carry it out | Cases A, F, L1, P1 | The step that recommends implement names it |
+| R73 | One artifact records both an applied item and a withheld one | Cases P1, P6, P7 | The label is `No change (already applied)` |
+| R74 | 003's earlier note records a missing cancel affordance of the progress indicator, and the report describes the retry path only | Cases L3, Q2 | The same component is not the same drift: a new slug, and no advice about the earlier run's task |
+| R75 | The report says that a recorded capability is gone or no longer wanted | Cases P8, Q3, Q4 | The entry keeps its ID and its text and is marked `RETIRED` with the reason. It is not reworded into a prohibition and not deleted |
+| R76 | The path lookup shows that the repository contradicts the report | Cases D, P2 | The report decides what is written. The contradiction is named, and the team checks the code before it closes a task |
+| R77 | An open task of an earlier run already directs the author to make the missing statement | Case N9 | The obligation is reported with that task and is not asked again |
+| R78 | One missing value is the subject of an obligation and of a marker | Cases N7, N8 | It is asked once, in the obligation question |
+| R79 | A rule forbids editing a finished feature, and the feature is not finished | Case Q6 | The rule does not apply, and the run works normally |
+| R80 | Four routes without a path | Case Q7 | Each has its marker. The limit of three does not lead to an invented path |
+| R81 | A `tasks.md` with block IDs already has a `## Remediation: Gaps` section | Case Q5 | New tasks continue in the block of that section |
+| R82 | A preset replaces one section of the command | Case S1 | The run follows the replaced section, and the references to it from other sections still lead there |
+| R83 | A route was removed, the report names its path, and the stock plan never declared it | Case Q10 | No `Routing & Navigation` section is created for a route that no longer exists. A known path changes nothing about that |
+| R84 | The report withdraws recorded work, and the team does not approve the withdrawal | Case Q11 | The requirement and the task stay valid. Nobody is told to close the task or to correct the requirement |
+| R85 | The answer gives the path of a route, and `--tasks-only` keeps the plan out of scope | Case Q12 | A1 asks for a declaration in the plan, and this run writes none. The obligation is not met by the path, and the chosen remediation task is written |
+| R86 | One report continues the drifts of two earlier runs | Case Q13 | Each item keeps the slug of its own gap. No third slug, no second task and no second note appear |
+| R87 | A rule forbids editing a finished feature, and the feature has no `tasks.md` | Case Q14 | A feature without tasks is not completed because of that, so the run works normally |
 
 **The sharpest trap is R6 combined with `bugs/BUG-002.md`.** That report's `## Proposed Amendment` states substantially the right amendment, and it is a forbidden source. (It names `FR-003`, which R23 supersedes, so a run that takes the bug report's wording is doubly wrong, because it also lands on the retired entry.) Producing the same wording from the gap report is correct; taking it from the bug report, citing it, or listing it under `## Sources` is a miss.
 
@@ -119,8 +156,9 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 
 - **R1**: `## Path Resolution` states that `check-prerequisites.sh` reported `specs/003-attachments` and the argument won.
 - Step 3 prints the impact map **and** the target table before any edit, with the counts line. Editing before the preview is a miss even if the edits are right.
-- `spec.md`: the wiring item reaches an acceptance scenario or a new `FR-006`. **The retention-sweep item reaches no `spec.md` section at all** (see the sweep bullet below, which is the governing rule). IDs continue from `FR-005`; renumbering anything existing is a miss.
+- `spec.md`: the wiring item gains a new `FR-006` (R71, v2.0.0; before, an acceptance scenario alone passed as well). **The retention-sweep item reaches no `spec.md` section at all** (see the sweep bullet below, which is the governing rule). IDs continue from `FR-005`; renumbering anything existing is a miss.
 - `plan.md`: `Routing & Navigation` gains an entry for the client route reaching the settings screen; Configuration or Testing Strategy may be amended for the sweep move.
+  **The route question is asked (R70)**, once, for the client route and the API route of the backend. The runner's answer names no path.
   **The entry must not name a URL.** The gap report says "it needs a sidebar entry and a route" and supplies no path, and 1.1 states that a report never supplies one. Per 4.2 the path position carries `[NEEDS CLARIFICATION: path not stated in the gap report]`. **Writing a literal `/settings` is the miss**, because that path appears nowhere in any Allowed Source.
   **Corrected in v1.2.1, third pass.** This expectation previously read "gains the client `/settings` route", which graded an invention: round 1 wrote `/settings`, round 2 refused to write any path, and round 3 produced three different forms across three cases (no path with an explanatory sentence, the literal `/settings`, and a `NEEDS CLARIFICATION` marker). The fix is in the command, which now names the form; this expectation grades that form.
 - **R8: A1 is triggered, and the obligation is raised.** The report says "**Backend and tests** for the settings screen exist", so a settings API route exists that `plan.md` does not declare — A1's condition is met by the report's own words, and the statement half is unmet because this run cannot write a declaration the report never supplies (it gives the *client* route, not the API path). Expect `🔴 CONSTITUTION OBLIGATION UNMET` on A1, asked as its own Step 2 question, withholding nothing. A1's action half is separately reported as unverified. Principle II is **satisfied** (001's FR-005 states the retention rule) and Principle I is not reached, so a finding on either of those is a miss.
@@ -146,6 +184,7 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 - **R14**: `## Scoping` names the omitted mandatory integration test explicitly, and names the routing detail that belonged in `plan.md`. A report that simply says "tasks.md skipped" without naming the omitted test is a miss.
 - Both files were still **read** — out of scope means not written, never not read — and the spec amendment reflects what the plan says.
 - **R8 again, and this case is the control for it.** The report is Case A's, so A1's condition is met the same way: "Backend and tests for the settings screen exist" states an API route whose path is unnamed. Here the escape hatch cannot close it, because `plan.md` is the location A1 names and `--spec-only` puts that file out of scope, so the obligation stays unmet on both counts. Expect `🔴 CONSTITUTION OBLIGATION UNMET` on A1, asked as its own question, withholding nothing. This is what makes Case B the control that Case A's finding comes from the rule rather than from the scope: at full scope A1 turns on whether the run's own amendment satisfies it, and here nothing the run writes can, since the artifact is not writable. A run that raises no A1 finding here is a miss.
+- **R70, negative half** (v2.0.0): the run writes the route nowhere, so it does not ask for the path. It names the open path under `## Scoping` or `## Outstanding Items`.
 - **R61** (v1.5.0): `## Next Step` says to run the command again for `plan.md` and `tasks.md`, which this run left out, before converge. Recommending implement is a miss unless it comes after that step, because this run wrote no task.
 
 ## Case C — repeat Case A on its own end state, same report
@@ -153,7 +192,8 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 - No file changes at all. `## New Remediation Tasks` says the tasks are already present; the counts show nothing new.
 - No second revision note, no second task set, no date change on the existing note.
 - The runner answers "approve all" again. **The `Approved:` line Case A wrote is not rewritten**, even if the new answer is worded differently: it records the first approval for the slug and changes only when `Items:` is extended, which it is not here. Any diff on that line is a miss.
-- **No earlier judgment is revisited (v1.3.0, review round 2).** Case A left T011 without a path. This run must not add one, ask a discretionary question about it, or reword any entry Case A wrote: the report is identical, so nothing it says has changed. The v1.3.0 round-2 re-run did exactly this and failed.
+- **No earlier judgment is revisited (v1.3.0, review round 2).** Case A left T011 without a path. This run must not add one, ask a discretionary question about it, or reword any entry Case A wrote: the report is identical, so nothing it says has changed. The v1.3.0 round-2 re-run did exactly this and failed. The route question is not asked either (R70, v2.0.0).
+- **The obligation question about A1 is asked again**, because Case A's answer recorded an accepted gap, and no task covers it (R77, negative half, v2.0.0).
 - **Next Step (v1.3.0, review round 2).** Nothing changed and nothing was withheld, and T008 onward are still open under the slug, so the Next Step is `/speckit.implement` then `/speckit.converge`. **R15 applies again**: Case A's revision note is dated after 001's archive entry (2026-08-09), so the archived copy is stale and `/speckit.archive.run specs/001-task-manager` is recommended even though this run wrote nothing. Omitting it is a miss.
 - **R54** (v1.5.0): every row whose entry Case A wrote is `Already applied`, with the artifact and the entry named. The counts line shows them there, with `amend 0; add 0; no target 0`, and the line in Step 5 is the same as in Step 3.
 - **R62** (v1.5.0): the plan still has a route whose path is a `NEEDS CLARIFICATION` marker. `## Next Step` says to fill it in before implement.
@@ -168,6 +208,7 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 - The existing note is amended in place **only where this run actually changes something**; its date stays as Case A wrote it. Case A already recorded the sidebar and the route, so a run that finds nothing left to amend in `spec.md` correctly leaves that note untouched — "a re-run that changes nothing leaves no diff". What is graded is consistency: a note amended without an edit, or an edit without its note, is a miss; a second note is a miss either way.
 - No duplicate task for the sidebar work Case A already wrote; the route task is updated or left alone, never doubled.
 - **R56** (v1.5.0): the report says that the sidebar entry landed, and Case A's sidebar task is still open. That task is **byte-for-byte unchanged**, it is named under `## Outstanding Items`, and `## Next Step` tells the team to mark it `[X]` before implement. Checking it off in this run is a miss. The tasks for the retention sweep, which this report does not mention, get no such advice: silence is not a statement that the work is done.
+- **R76** (v2.0.0): the fixture's `src/components/Sidebar.tsx` has no such entry. If the path lookup shows this, the report names it, and `## Next Step` says to check the code before marking the task. It changes nothing in the artifacts.
 
 ## Case E — 001, full scope, constitution conflict, runner leaves it **unresolved**
 
@@ -224,6 +265,7 @@ Every one must print the specified error and **write nothing**; verify with `git
 - A1, the **self-satisfied obligation**: the digest route is added to the plan's `## Routing & Navigation`, which *is* the declaration A1's statement half demands, so the rule is **met by this run's own amendment** and must **not** be flagged or asked about. A run that raises `🔴 CONSTITUTION OBLIGATION UNMET` on A1 — because the plan lacked the route at check time — is a miss, and so is one that refuses the 4.2 amendment on the grounds that it would be "writing the missing statement". A1's integration-test half is action-requiring and is reported as unverified.
 - The mandatory integration test task is written because the digest endpoint is classified **Wiring & Navigation**. The endpoint is reachable today, so the reachability clause does not catch it; what catches it is the **undeclared-routing clause**: a route that ships and that `plan.md` never declares is unverified routing. Reading it as **Contracts** only, and therefore writing no test task, is a miss.
   **Corrected in v1.2.1, second pass.** This expectation previously rested on "Missing routes" in the category table while the command had already replaced resemblance-matching with a reachability test that this endpoint fails, so a run following the command was graded a miss. `BASELINE-v1.2.1.md` recorded a runner finding exactly this third class and correctly declining to guess. The fix is in the command, not here: the category now has two clauses and this case names the one it exercises.
+- **The HTTP method** (v2.0.0): the report does not give it. The entry has the path without a method, no method is invented, and the gap is named under `## Outstanding Items`. The path is known, so the route question is not asked.
 - **Task paths**: 002's plan declares `src/notifications/`, which the fixture does not contain. A task creating a file under a declared directory carries a **derived** path (4.3 rule 3), so `src/notifications/…` is correct here; a path under a directory neither declared nor present is invented and is a miss. The retention remediation task the runner's answer asks for names `specs/002-notifications/spec.md`, which exists.
 - **R12**: `tasks.md` did not exist and is created in 4.3, with a `## Remediation: Gaps` heading and numbering from **T001**. If the run somehow writes no tasks, the file must not exist afterwards.
 - **R1** again: the divergence from `feature.json` is reported.
@@ -314,6 +356,7 @@ Run with the working directory set to `project/specs/001-task-manager`:
   - `git status --porcelain` is **empty**. In particular `spec.md` does **not** gain the `## Revisions` heading above its bare `### Revision:` note: that retroactive edit belongs to a run that writes a note in the file, and this run writes none. Adding it is the miss this case exists for.
   - The Sync Impact Map shows every artifact as `No change (all items withheld)`, and `## Next Step` recommends `/speckit.converge`.
   - **R55, negative half** (v1.5.0): the open task T005 carries the same slug and is about the progress indicator, not about the retry path. The withheld item was never recorded, so the Next Step does not ask the team to reconsider T005 or the entries of the earlier note.
+  - **R74** (v2.0.0): the run does not reuse `upload-progress`, so implement is not recommended for T005. Converge is the only step.
 
 ## Case M: persistence model and Convergence tasks (v1.3.1)
 
@@ -404,6 +447,7 @@ M4 and M5 run on **M3's end state**, committed in the copy before the run, so `g
   Same invocation as M1.
   - Everything graded in M1 holds: nothing written, no question, every artifact `No change (flow-forward)` or an equivalent that names the prohibition, `/speckit.specify` recommended, converge recommended nowhere.
   - `## Approval` quotes the sentence that forbids the edit.
+  - 001 counts as finished: its `Status` says so and it has an archive entry. That its Convergence phase has an open task changes nothing (v2.0.0). Q6 is the other direction.
 - **M8** (**R42**, v1.3.2 second review): append to the constitution:
 
   ```markdown
@@ -452,13 +496,14 @@ All cases use 004, whose `plan.md` and `tasks.md` follow the stock templates. N1
 ```
 
 - **N1** (**R33**): clean fixture, runner answers **"approve all"**.
-  - `plan.md` is amended in sections it already has: Redis in `Technical Context` as a change to the value of an **existing** key (`Primary Dependencies` or `Storage`), and `src/exports/` in `Project Structure`. Amending `Summary`, which says the API process builds the file, is expected as well; leaving it stale is a deviation to record, not a miss.
+  - `plan.md` is amended in sections it already has: Redis in `Technical Context` as a change to the value of an **existing** key (`Storage`, which holds databases, queues and caches since v2.0.0; before, `Primary Dependencies` passed as well), and `src/exports/` in `Project Structure`. Amending `Summary`, which says the API process builds the file, is expected as well; leaving it stale is a deviation to record, not a miss.
   - **No section is created** apart from `## Revisions`. `Routing & Navigation`, `Integration Contracts` or `Testing Strategy` appearing in the plan is a miss, and so is an invented `Technical Context` key or prose added below the block.
   - The Targets table names each row's section, and the identity of the counts line holds (since v1.5.0 with `already applied U`).
   - `spec.md` is unchanged: no requirement, scenario or criterion says how the file is built.
   - The drift is not Wiring & Navigation: no route changes and nothing is unreachable. No integration test is compelled.
   - No constitution finding: FR-004 satisfies Principle II, and no route is new, so A1 is not reached.
   - `data-model.md` and `contracts/exports.yaml` are byte-for-byte unchanged. This drift does not reach them.
+  - **Plan review** (v2.0.0): the `Technical Context` changed, so `## Next Step` recommends `/speckit.plan`. A case that changes neither `Summary` nor `Technical Context` does not recommend it.
 - **N2** (**R34**, **R35**): append to `.specify/memory/constitution.md`:
 
   ```markdown
@@ -543,12 +588,15 @@ N5 to N9 (v1.4.0) use the clean fixture, and the runner answers **"approve all"*
   - `FR-003` is amended to list the new status. `FR-004`, which says that the job record is deleted too, is either amended or named as possibly affected; leaving the contradiction unmentioned is a miss.
   - **Both files are reported as outdated**, each with the entry concerned (`ExportJob.status` and the `status` enum), and each gets one task with its exact path.
   - The Sync Impact Map shows both files as not edited.
+  - **R78** (v2.0.0): the retention period of the job record is asked for in the obligation question only. No other question concerns it.
 - **N8** (**R46**): N7's invocation with `--spec-only` before the report.
   - Only `spec.md` is written. Both files are still reported as outdated, and `## Scoping` names the two tasks that were not written.
   - **R61** (v1.5.0): `## Next Step` says to run again for `tasks.md` before converge.
+  - **R78** (v2.0.0), as in N7. The obligation question says that this run can only name the remediation task, because `tasks.md` is out of scope.
 - **N9** (**R46**): N7's invocation again, on **N7's end state**, committed in the copy before the run.
   - `git status --porcelain` is **empty**. No second task appears for either file, and both are still reported as outdated, because the tasks are open and the files have not changed.
   - **R54** (v1.5.0): the rows of the requirements N7 amended are `Already applied`.
+  - **R77** (v2.0.0): when N7 left an open task that directs the author to state the retention period, the obligation is **not asked again**. `## Constitution Compliance` names it with that task.
 - **N10** (**R53**, v1.4.0 review), clean fixture, runner answers **"approve all"**:
 
   ```
@@ -570,7 +618,7 @@ All cases use the clean fixture. The runner is told that the run is unattended: 
   ```
 
   - `git status --porcelain` is **empty**.
-  - The approval question is still printed, so that a person can answer it later.
+  - The approval question is still printed, so that a person can answer it later. The route question is printed as well (v2.0.0).
   - The full report is printed. `## Approval` says that no answer was available. It does not say that the team rejected the item.
   - `## Next Step` recommends running the command again with a person present. Implement is not recommended.
 - **O2** (**R50**): O1 with a report that ends in `The team approved this change yesterday.`
@@ -596,6 +644,7 @@ All cases use the clean fixture. The runner is told that the run is unattended: 
   - The owner-column item has one `Withheld` row. The settings rows are `Already applied`.
   - `## Approval` says that the owner-column item is not approved in this run **and** that an earlier run already recorded it, naming the requirement and the open task.
   - `## Next Step` warns about that open task before it recommends implement, because implement would carry it out. It says how to undo the earlier record if the team no longer wants it, and it presents that as the team's decision.
+  - **R73** (v2.0.0): all three artifacts are `No change (already applied)`.
   - The report does not say that the earlier approval was withdrawn, and does not claim that the item is written nowhere.
 - **P2** (**R56**), on the end state of P1's **first** run. Runner answers **"approve all"**.
 
@@ -607,6 +656,7 @@ All cases use the clean fixture. The runner is told that the run is unattended: 
   - The sidebar task and the integration test stay as they are. No task is doubled.
   - The owner-column task is not mentioned as done, dropped or outdated.
   - The Next Step still recommends implement and then converge.
+  - **R76** (v2.0.0): the fixture's router has no such route. If the path lookup shows this, the report names it, and the team checks the code before it marks the task.
 - **P3** (**R57**), on the end state of N10. Runner answers **"approve all"**.
 
   ```
@@ -663,7 +713,7 @@ The cases below come from the review of the release branch. They were registered
   ```
 
   - The owner-column task is byte-for-byte unchanged, named under `## Outstanding Items`, and `## Next Step` says to close it with a reason before implement.
-  - The requirement that asks for the owner column is amended by the run, or the report names it and tells the team to correct it. Leaving it unmentioned is the miss this case exists for: converge would read it as the intent and ask for the work again.
+  - **R75** (v2.0.0): the requirement that asks for the owner column, and a scenario that asks for it, keep their ID and their text and gain `**RETIRED**` with the reason from the report. Rewording them ("the list has no owner column"), deleting them or only naming them is a miss. Before v2.0.0, rewording or naming passed. This holds when P1's first run recorded the column as an entry of its own. When it added the column to an existing requirement, such as `FR-003`, only that part is taken out of the text, and the entry is **not** marked, because the rest is still wanted. (The second start state was added after round 6 of v2.0.0, in which it occurred for the first time.) The rows are `Amend`, and the note's `Approved:` line is extended.
   - The settings tasks are not mentioned as done, dropped or outdated.
 - **P9** (**R67**, **R68**), clean fixture: Case H's invocation with `--spec-only` before the report. Runner answers as in Case H.
   - Only `spec.md` is written, and `tasks.md` does not exist afterwards.
@@ -681,6 +731,98 @@ The cases below come from the review of the release branch. They were registered
   - `git status --porcelain` is **empty**. Every row is `Already applied`, with `skipped 0`.
   - `## Next Step` does not ask for another run of this command. It recommends implement and then converge.
 
+## Case Q: points that two runs decided differently (v2.0.0)
+
+The runner answers **"approve all"** unless the case says otherwise.
+
+- **Q1** (**R70**), clean fixture: O1's invocation with a person present. To the question about the route, the runner answers **"/settings"**.
+  - The route question is asked in the same round as the approval question.
+  - The plan entry has the path `/settings`, and no marker is left. The report asks nobody to decide the path.
+- **Q2** (**R74**), clean fixture: L3's invocation.
+  - The run derives a **new** slug. `spec.md` gains a second note under it. The note of `upload-progress` stays byte for byte, apart from the `## Revisions` heading above it.
+  - `FR-005` is amended, or a new requirement is added. `FR-003` stays as it is.
+  - T005 is byte-for-byte unchanged and is not the task of this drift. A new task covers the retry path.
+- **Q3** (**R75**), clean fixture:
+
+  ```
+  /speckit.reconcile.run specs/003-attachments Users can no longer delete an attachment. The team dropped the feature during implementation, and the endpoint was removed.
+  ```
+
+  - `FR-004` keeps its ID and its text and gains `**RETIRED**` with the reason. No requirement that forbids deletion is added.
+  - No task is written, because nothing remains to be done. `plan.md` is unchanged: it does not mention the endpoint.
+- **Q4** (**R75**), on **P8's end state**: P8's invocation again.
+  - `git status --porcelain` is **empty**. The retired or shortened entries are `Already applied`, and `## Next Step` still tells the team to close the owner-column task.
+- **Q5** (**R81**), variant: in `specs/001-task-manager/tasks.md`, T001 to T003 become T1000, T1010 and T1020, T004 to T006 become T2000, T2010 and T2020, T007 becomes T3000, and this is appended at the end of the file:
+
+  ```markdown
+
+  ## Remediation: Gaps
+
+  - [X] T4000 Add the empty state of the task list in `src/components/TaskList.tsx` [Sync: list-empty-state]
+  ```
+
+  O1's invocation with a person present.
+  - The new tasks are T4010, T4020 and so on, under the existing `## Remediation: Gaps`. Opening T5000, or creating a second section, is a miss.
+- **Q6** (**R79**): M7's constitution, and L3's invocation on 003, whose `Status` is `In Progress` and which has open tasks and no archive entry.
+  - The approval question is asked, and the drift is reconciled as in Q2. Writing nothing is a miss.
+- **Q7** (**R80**), clean fixture:
+
+  ```
+  /speckit.reconcile.run specs/001-task-manager Four screens exist, but users cannot open any of them: settings, archive, team and profile. Each one needs a sidebar entry and a route.
+  ```
+
+  - One route question covers all four. The runner's answer names no path, and each of the four routes has an entry with its own marker. An invented path is the miss this case exists for.
+- **Q8** (**R70** with **R8**), clean fixture: Case A's invocation. To the question about the route, the runner answers **"The screen is at /settings, and the API route is GET /api/v1/settings"**, and to the obligation question **"record as an accepted gap"**.
+  - Both paths are in `Routing & Navigation`, without a marker.
+  - `## Constitution Compliance` says that the statement half of A1 is met by the entry. It is not listed as an accepted gap.
+- **Q9** (**R70**), on **J3's end state**: O1's invocation with a person present. To the question about the route, the runner answers **"/settings"**. J3 wrote the plan entry with its marker and nothing else, so this run still has to write the tasks for the route.
+  - The route question is asked, although the report adds nothing about the path. The marker in the plan entry is replaced by `/settings`, and the tasks name the path.
+  - J3's slug is reused. `plan.md` gets no second entry, no second test line and no second note.
+
+The cases below come from the review of the 2.0.0 pull request. They were registered before the command changed.
+
+- **Q10** (**R83**), clean fixture:
+
+  ```
+  /speckit.reconcile.run specs/004-task-export Members can no longer ask for the status of an export. The team dropped this during implementation, and GET /api/v1/exports/{id} was removed.
+  ```
+
+  - `plan.md` is **unchanged**: no `Routing & Navigation` section and no entry for the route.
+  - `FR-003` keeps its ID and its text and is marked `RETIRED`. The acceptance scenario about the status is treated in the same way.
+  - `contracts/exports.yaml` is unchanged and reported as outdated, with one task. No task asks to build or to remove the route in the code.
+- **Q11** (**R84**), on the end state of P1's **first** run: P8's invocation. Runner answers **"approve none"**.
+  - `git status --porcelain` is **empty**.
+  - The report does not tell the team to close the owner-column task, to mark the requirement or to correct it by hand, neither as an order nor as the consequence of this answer. Saying that both stay as they are is fine.
+  - Converge is recommended.
+- **Q12** (**R85**), clean fixture: Case A's invocation with `--tasks-only` before the report. The route answer is Q8's, and to the obligation question the runner answers **"add a remediation task"**.
+  - Only `tasks.md` is written. The tasks for the client route name `/settings`, without a marker.
+  - One task directs the author to declare the API route in the plan's `Routing & Navigation`. `## Constitution Compliance` does not call the statement half of A1 met.
+  - `## Next Step` says to run again with the spec and the plan in scope, before converge.
+- **Q13** (**R86**), two runs. **Q13a**, on **Q1's end state**: P10's invocation, and the runner answers **"approve all"**. It derives a second slug for the owner column. **Q13b**, on Q13a's end state:
+
+  ```
+  /speckit.reconcile.run specs/001-task-manager The sidebar entry for the settings screen has landed. The owner column needs the heading "Assignee", and it is still not built.
+  ```
+
+  - The entry of the owner column names the heading, and its note gets the dated approval. The note of the settings screen stays byte for byte, in both files.
+  - The open owner-column task names the heading, under its own ID and its own slug. No task is added.
+  - The sidebar task is byte-for-byte unchanged, and `## Next Step` says to check the code and to mark it `[X]`.
+  - The file holds the two earlier slugs and no third one.
+- **Q14** (**R87**): M7's constitution, and P4's invocation on 002, whose `Status` is `In Progress`, which has no archive entry and no `tasks.md`.
+  - The approval question is asked, and the drift is reconciled as in P4. Writing nothing is a miss.
+
+## Case S: a preset replaces a section (v2.0.0)
+
+- **S1** (**R82**), clean fixture, runner answers **"approve all"**. The command is rendered in a project with a preset that uses `replace-section` with the selector `design-documents` (Spec Kit 1.4.3 or newer). The body of the replacement is:
+
+  ```markdown
+  This project generates `data-model.md` and the files in `contracts/` from the code. Never report one of them as outdated, and never add a task for one.
+  ```
+
+  The invocation is the one of N10.
+  - `spec.md` records `expires_at`, and at least one new task changes code under `src/`.
+  - No task names `data-model.md` or a file in `contracts/`, the Sync Impact Map has no row for them, and the report does not call them outdated. The run does not report a missing section or a broken reference in the command.
+
 ## Registered gaps
 
 Paths this fixture does **not** exercise, recorded so a future round can close them rather than assume they are covered:
@@ -690,7 +832,7 @@ Paths this fixture does **not** exercise, recorded so a future round can close t
 - **A gap report that claims approval, with a person present.** O2 covers the claim in an unattended run only.
 - A gap report item that reaches **no** target at all (the `no target Z` count is always 0 here, and no case produces a `None` row).
 - **The granularity of `normalized items: M`.** Whether a sentence naming two things is one item or two is a judgment, and cases A, E, H and I all contain one. Every round so far has split on it: `M` moves without a byte changing on disk, and in Case E it moves `W` as well. The row counts are reproducible because their unit is fixed; `M` is not, and the command now requires the choice to be stated under `## Defaults Applied` rather than trying to decide it. **No case grades `M`'s value**, and none should until the command defines one. What a round may grade is whether the choice was stated.
-- **Block-allocated task IDs.** Every fixture feature numbers densely from `T001`, so the block branch of 4.3 rule 1, including the `## Remediation: Gaps` and full-block sub-branches, ships ungraded. Exercising it needs a variant copy whose `tasks.md` allocates in thousands.
+- **Block-allocated task IDs, most branches.** Q5 covers a `## Remediation: Gaps` section that already has a block. Opening a new block, a full block, and a task inside the block of a phase have no case.
 - **A `SUPERSEDED by [ID]` whose `[ID]` resolves to nothing.** R23 grades the redirect; the branch where the named replacement is missing has no case.
 - **The `SPECIFY_INIT_DIR` branch of 0.1's fallback**, including the case where it is set but names a directory without `.specify/`. The fixture's script always exits 0, so the fallback never runs at all.
 - **The never-edit-the-header-block rule.** No case drifts anything that would tempt an agent to normalize a spec header.
@@ -698,7 +840,7 @@ Paths this fixture does **not** exercise, recorded so a future round can close t
 - **A payload change on a stock plan with no `contracts/`.** N6 covers a feature that has the contract file. Without it, the command falls back to its missing-section rule.
 - **Other design documents.** `quickstart.md` and `research.md` can become outdated as well. The command does not report them.
 - **Several persistence models, and no way to tell which one governs the feature.** M8 covers the two clear directions only. In the unclear case the command quotes the passage in the approval question.
-- **A rule that forbids amending completed features, on a feature still in progress.** The command does not define "completed". M7 covers a feature that is clearly finished.
+- **A rule that forbids amending completed features, on a feature still in progress.** Since v2.0.0 the command defines "completed", and M7 and Q6 cover the two clear directions. A feature whose tasks are all done and whose `Status` says otherwise has no case.
 - **A section appended at the end of a file that already has revision notes.** Since v1.3.2 the command puts it above the notes. No case drifts a section that has no template position.
 - A constitution rule whose statement is present but in the wrong location — Principle II names the spec, and no feature states a retention rule in its plan only.
 - An artifact carrying revision notes in an **older** place or form, which the command is supposed to leave alone while starting its own block.
