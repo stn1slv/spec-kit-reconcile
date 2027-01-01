@@ -17,7 +17,7 @@ A test runner is a **fresh agent given only the installed form of the command an
 **Next Step rules (v1.5.0).** Three more things are graded in every case they apply to:
 
 - **The active feature (R60).** When the Next Step recommends `/speckit.implement`, `/speckit.converge`, `/speckit.plan` or `/speckit.tasks` and the run is not on 003, it first says how to make the reconciled feature the active one. The run itself never changes `.specify/feature.json`; a diff there is a miss. A case whose only advice is this command, specify or archive needs no such step.
-- **The order.** Warnings about a task that implement should not carry out come first, then implement, then converge. Where a case asks for the **first** bullet, the active-feature step may not stand before it.
+- **The order.** Warnings about a task that implement should not carry out come first, then implement, then converge. Where a case asks for the **first** bullet, the active-feature step may not stand before it. The active-feature step comes before `/speckit.plan` when the plan review is recommended, because that command works on the active feature too.
 - **The counts.** The line is `targets R; amend K; add N; already applied U; skipped S; withheld W; no target Z`, and `K + N + U + S + W + Z = R` holds.
 
 **Preparing a working copy.** The fixture is checked into this repository, so a runner must work on a copy placed **outside** it — otherwise `git status` reports this repository's own state rather than the run's. A copy is not a git working tree, so make it one before the run, or the nothing-written check cannot execute:
