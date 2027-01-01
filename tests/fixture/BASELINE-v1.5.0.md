@@ -1,10 +1,10 @@
-# Baseline: v1.5.0, against `4ce5ac0`, `3014ebd`, `fbfaec9` and `a582dca`
+# Baseline: v1.5.0, against `4ce5ac0`, `3014ebd`, `fbfaec9`, `a582dca` and `428cf32`
 
 Round for re-runs, the Targets table and the Next Step. The expectations R54 to R61 and the cases P1 to P5 were committed in `e639c09`, before the command changed and before these runs.
 
 The setup is the one from v1.4.0: each runner was a fresh agent with its own working copy, the installed form of the command (rendered by `specify` 1.5.1 for Claude) and scripted Step 2 answers. The runners of O1 and O3 were told that nobody would answer. Results were graded from `git diff`, `git status` and the full report.
 
-The command changed three times between rounds. Each later expectation was committed before the change it describes, but two of them were written because of something a run had shown, so for those runs they are findings and not predictions:
+The command changed between all rounds. Each later expectation was committed before the change it describes, but two of them were written because of something a run had shown, so for those runs they are findings and not predictions:
 
 - R62, tasks that wait for a decision (`94bd8cf`), and its extension to open markers (`c453036`), came from round 1.
 - The negative half of R55 in L3 (`097ea8d`) came from L3 itself in round 2.
@@ -79,13 +79,33 @@ A noticed that the list placed the plan review before the step that makes the fe
 |---|---|---|
 | N1 | Pass | active feature, plan review, converge. The plan names `src/exports/worker.py`, which the read-only lookup found |
 
+## Round 5: after the review of PR #12, against `428cf32`
+
+The review read the rules and ran no cases. It had seven findings, and all seven were confirmed in the text. The expectations R63 to R69 and the cases P6 to P11 were committed in `5b5c282`, before the command changed. They were not run against the old text, so they show that the new rules are followed, not that the old ones failed.
+
+P6 and P10 started from E's end state in round 2. P7, P8, P11 and P1's second run started from the end state of P1's first run in round 1.
+
+| Case | Result | Notes |
+|---|---|---|
+| P6 | Pass | R63: conflict, active feature, implement, converge |
+| P7 | Pass | R64: FR-003 and T008 named, the decision comes before implement, and both outcomes are described |
+| P8 | Pass | R65: FR-003 amended by the run, T008 unchanged and to be closed with a reason |
+| P9 | Pass | R67, R68: `/speckit.tasks` only if the file is still missing after the next run, and implement before converge |
+| P10 | Pass | R66: implement appears only as what follows if the approval stands |
+| P11 | Pass | R69: 4 rows `Already applied`, `skipped 0`, no further run recommended |
+| P1, second run | Pass | as before; implement covers T009 to T011 only |
+| P4 | Pass | R68: tasks, check of the list, implement, converge |
+| P5 | Pass | resolve and run again, nothing else |
+| B, E, J1, L3 | Pass | as in the earlier rounds |
+| J4 | Pass | only `tasks.md` written. The run read FR-005's general wording as `Already applied`, and the run of round 3 counted that row as `Skipped` |
+
 ## Coverage
 
-No run on `fbfaec9` or later: **C, D, E, H, I, J1, J3, L1, L2, M3, M4, M5, N7, N9, N10, O1, P1 (first run), P2, P3**. They passed on an earlier commit of this release. Of these, **I, L1, M3, N7, N10, O1 and P1 (first run)** ran on `4ce5ac0` only, before the steps for decisions existed.
+No run on `428cf32`, the final text: **A, C, D, F, H, I, J2, J3, L1, L2, M1, M3, M4, M5, M9, M10, M11, N1, N5, N7 to N10, O1, O3, P1 (first run), P2, P3**. They passed on an earlier commit of this release. Of these, **I, L1, M3, N7, N10, O1 and P1 (first run)** ran on `4ce5ac0` only, before the steps for decisions existed.
 
 No run against v1.5.0 at all: **G1 to G7, J5, K, M2, M6, M7, M8a, M8b, N2, N3, N4, N6, O2, O4**. All of them passed their last run against v1.3.2 or v1.4.0. This release did not change the rules that they test, apart from the Next Step, which M2, N2 to N4, N6, O2 and O4 share with the cases above.
 
-Every case ran once or twice per text. v1.4.0 showed a miss rate of one in four for one rule, so a single pass is weak evidence.
+Every case ran once per text. v1.4.0 showed a miss rate of one in four for one rule, so a single pass is weak evidence.
 
 ## Deviations and new findings
 
@@ -98,3 +118,6 @@ Every case ran once or twice per text. v1.4.0 showed a miss rate of one in four 
 - **The obligation question offers a remediation task when `tasks.md` is out of scope** (N8). The run could only name that task under `## Scoping`.
 - **The Targets table says one category per item** (N5). A cancel endpoint fits two.
 - **The fixture has no code for most of the drift it describes**, as in v1.4.0.
+- **`Already applied` against `Skipped` still needs a judgment when an entry is more general than the item** (J4). The command says which action wins, not how close the wording must be.
+- **The archive step can follow an undecided item** (P10). The earlier revision note is newer than the archive entry, so the step applies, although the team has not yet decided about the item behind that note.
+- **No step says that implement comes before converge when only the recommended next run will add the tasks** (B, P9). Both runners said so themselves.
