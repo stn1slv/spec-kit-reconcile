@@ -463,6 +463,8 @@ Paths this fixture does **not** exercise, recorded so a future round can close t
 - **Drift that reaches `data-model.md` or `contracts/`.** 004 has both, but the command has no rule for reporting that they are out of date. Planned for v1.4.0.
 - **An open Convergence task marked `unrequested`.** M3 covers `contradicts`. An accepted `unrequested` finding adds an entry instead of amending one, so 1.2 does not name the task. Planned for v1.4.0.
 - **A run with no person to answer Step 2.** Every case scripts the answers. Planned for v1.4.0.
+- **Several persistence models, and no way to tell which one governs the feature.** M8 covers the two clear directions only. In the unclear case the command quotes the passage in the approval question.
+- **A rule that forbids amending completed features, on a feature still in progress.** The command does not define "completed". M7 covers a feature that is clearly finished.
 - **A section appended at the end of a file that already has revision notes.** Since v1.3.2 the command puts it above the notes. No case drifts a section that has no template position.
 - A constitution rule whose statement is present but in the wrong location — Principle II names the spec, and no feature states a retention rule in its plan only.
 - An artifact carrying revision notes in an **older** place or form, which the command is supposed to leave alone while starting its own block.
