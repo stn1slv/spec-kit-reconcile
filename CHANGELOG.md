@@ -5,6 +5,22 @@ All notable changes to the Reconcile extension will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2027-01-01
+
+Makes re-runs and the Next Step reliable.
+
+- **A re-run counts what it finds.** The Targets table has a new action, `Already applied`, and the counts line has a matching count. Before, such a row was shown as `None`, which means that the item reached no target, or as `Amend`, which promises an edit. **The counts line has one more field**, so a tool that parses it needs an update.
+- **An item that an earlier run wrote and the team does not approve now.** The run changes nothing, names the entries and open tasks that already record the item, and warns about them before implement. The team decides whether the earlier approval still stands.
+- **Finished work in an open task.** When the report says that the work of an open task is done or no longer wanted, the report names the task and tells the team to close it before implement.
+- **The Next Step is an ordered list.** Warnings come first, then implement, then converge. Cases that had no advice or the wrong one are fixed:
+  - open tasks that were only updated now lead to implement, not straight to converge;
+  - an unresolved constitution conflict leads to resolving it and running again;
+  - content that a scope modifier left out leads to a run that includes it, before converge;
+  - a feature without `tasks.md` leads to `/speckit.tasks` first, because converge stops without that file.
+- **The active feature is named.** `/speckit.implement` and `/speckit.converge` take no feature path. When the reconciled feature is not the active one, the Next Step says how to switch.
+- Two items that change the same entry share one row in the Targets table. The Sync Impact Map names updated tasks, and it has a label for an artifact that only withheld items would have reached.
+- Fixture: new case group P (P1 to P5) and traps R54 to R61.
+
 ## [1.4.0] - 2027-01-01
 
 Closes the four gaps that v1.3.2 registered in the fixture.
