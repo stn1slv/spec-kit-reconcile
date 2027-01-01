@@ -1,6 +1,6 @@
 # Baseline: v2.0.0
 
-Stage 1 (rounds 1 and 2) ran against `8d1c7fb` and `18f6c53`. Stage 2 (rounds 3 to 5) ran against `2fc8096`, `1e15076` and `26e78a2`. Stage 3 (round 6, all cases) ran against `3914a8f`.
+Stage 1 (rounds 1 and 2) ran against `8d1c7fb` and `18f6c53`. Stage 2 (rounds 3 to 5) ran against `2fc8096`, `1e15076` and `26e78a2`. Stage 3 (round 6, all cases) ran against `3914a8f`. Round 7, after the review of the pull request, repeated the touched cases against `a0614fe`, which is the text of the release candidate.
 
 ## Stage 1: a shorter text
 
@@ -131,7 +131,7 @@ To test `RETIRED` on this text as well, P8 ran again on the end state of P1 from
 
 ### Coverage of stage 3
 
-- Every registered case ran on `3914a8f`, and the command text has not changed since. The text that ran is the release candidate.
+- Every case registered at that time ran on `3914a8f`. The command changed once more after the review of the pull request, see round 7.
 - Each case ran once, except P8 and Q4, so a single pass is weak evidence.
 - The runs were graded from the diff, the questions, the target rows, the counts and the Next Step of every run. The remaining parts of the reports were read only where an expectation concerns them.
 - S1 replaced one section, `design-documents`. Other sections were only checked by a test that finds every anchor with Spec Kit's own code. No run used a command with another section replaced.
@@ -144,3 +144,51 @@ To test `RETIRED` on this text as well, P8 ran again on the end state of P1 from
 - **M11** names converge together with implement in its warning, although it recommends neither before the next run.
 - **13 runners ran `git log`**, mostly as part of a first look at the project. They said so and used nothing from it.
 - Of the points open after stage 2, the affordance that is missing in one place is now read the same way in all cases: as Wiring & Navigation where the report says that it cannot be reached (I, J4), and as Logic/UX where it was never built (L3's invocation in Q2 and Q6).
+
+## After the review of the pull request
+
+A fresh agent reviewed the pull request and reported 12 findings. Ten were confirmed, and one (several earlier slugs in one report) was confirmed in part: another rule already decided one of its two examples. `a0614fe` fixes these eleven. Eight of them change the command:
+
+- a removed route creates no plan section (R83)
+- a withdrawal that is not approved leaves the entry and the task valid (R84)
+- a route answer settles an obligation only when the run writes the entry (R85)
+- each item keeps the slug of its own gap (R86)
+- a feature without tasks is not completed (R87)
+- the labels of the Sync Impact Map are worded for the items that are "not withheld"
+- the run looks for an earlier slug before it mints a new one, and settles it for the items that are "not withheld"
+- `contracts/` is a source for a route path
+
+The other three concern the README, the CHANGELOG and the tests. R83 to R87 and Q10 to Q14 were committed in `f5936e3`, before the command changed.
+
+**One finding was not confirmed.** It said that `/speckit.converge` might ignore the `RETIRED` marker and add a task for the withdrawn requirement. Two runs of converge on the end state of Q3 recognised the marker on `FR-004` and added no task for it. They did add 14 other tasks, because the fixture contains almost no code.
+
+### Round 7: against `a0614fe`, the touched cases
+
+40 runs, one for each case, with P1 and Q13 counted as two runs each. Dependent cases started from end states of this round, with three exceptions: the end states of M3, E and J3 come from round 6.
+
+| Case | Result | Notes |
+|---|---|---|
+| A to D, H, J1 | Pass | |
+| L2, L3, M4, M5, M7, M10 | Pass | |
+| N5, N7, N9, N10, O1 | Pass | |
+| P1 (both runs), P2, P3, P5 to P8, P10, P11 | Pass | P1 put the owner column into `FR-003` again, so P8 took out only that part, as its extended expectation allows |
+| Q1 to Q4, Q6, Q8, Q9 | Pass | |
+| Q10 | Pass | `plan.md` unchanged, `FR-003` and the scenario retired, one task for the contract |
+| Q11 | Pass | both records named as valid. Implement still builds the column, and the report says why |
+| Q12 | Pass | the obligation is unmet until the plan declares the route |
+| Q13 (both runs) | Pass | the task and the note of the owner column updated under their own slug, the settings note unchanged |
+| Q14 | Pass | reconciled as in P4 |
+
+### Coverage of round 7
+
+- **No run tested these cases on the final text:** E, F, G1 to G7, I, J2 to J5, K, L1, M1 to M3, M6, M8, M9, M11, N1 to N4, N6, N8, O2 to O4, P4, P9, Q5, Q7 and S1. They passed on `3914a8f`, and the changed rules were judged not to reach them. That is a judgment, not a result.
+- Each case ran once on the final text, so a single pass is weak evidence.
+- Three fixes have no case of their own: the wording of the labels, the order in which the slug is settled, and `contracts/` as a source for a route path.
+- On this text, `RETIRED` was written only in Q3 and Q10. P8 and Q4 covered the shortened entry.
+
+### Open after round 7
+
+- **P1's first run** can record the owner column in `FR-003` or as a requirement of its own. Both follow the rules, and the cases that start from it then test different paths.
+- **Q11:** the runner did not find it clear whether the task of a rejected withdrawal counts as the record of a withheld item. It read the rule as intended.
+- **Q4 and P8** change the spec only, so the `Reason:` line of the plan's note still names the owner column.
+- **The path of a route on a re-run:** C and P7 noted that a re-run does not ask for the path again, although the Next Step needs it. This is intended (R70): the report says nothing new.
