@@ -231,10 +231,12 @@ Then test each rule against the three shapes:
      Missing:      [the statement the rule requires, and whether it is absent everywhere or only from the named location]
    → Raised in Step 2. This never withholds anything.
    ```
-   **Judge it now, against the end state this run will produce.** The obligation is met, and you neither flag it nor ask, when **both** hold: the gap report itself contains the required content, and this run will write it where the rule names. "Any new API route MUST be declared in the plan's Routing & Navigation section" is met by the entry that 4.2 is about to write. It is not met when a scope modifier keeps this run out of that location, or when the entry carries a `NEEDS CLARIFICATION` marker in place of the required value: a placeholder is not a declaration.
+   **Judge it now, against the end state this run will produce.** The obligation is met, and you neither flag it nor ask, when **both** hold: the gap report itself contains the required content, and this run will write it where the rule names. "Any new API route MUST be declared in the plan's Routing & Navigation section" is met by the entry that 4.2 is about to write. It is not met when a scope modifier keeps this run out of that location, or when the entry carries a `NEEDS CLARIFICATION` marker in place of the required value: a placeholder is not a declaration. When the missing value is a path that the route question of the same round asks for, ask both questions and say that a path settles this one. If the answer gives the path, the entry meets the rule, whatever the answer to the obligation question.
+
+   **Do not ask again about an obligation that an open task under this run's slug already covers**, because that task directs the author to make this very statement and the team has chosen it. Report the finding with the task under `## Constitution Compliance`. An accepted gap has no task, so a re-run does ask again.
 
    **In every other case, never write the missing statement yourself.** A retention period, a threshold or a policy is the author's decision. The remedy is a remediation task that directs the author to make the statement. When `tasks.md` is out of scope, write no task and name it under `## Scoping`: an obligation never overrides a scope modifier.
-3. **Required action**: the rule asks for something to be done. This command cannot inspect code, a test run or a CI result, so it can never establish that the action happened or did not. Report it as **unverified** under `## Outstanding Items`, never flag it and never ask about it, whatever the plan claims or omits. One exception: an artifact that says outright that the action was skipped ("no tests for this route yet") contradicts the rule and is a conflict. Where the drift itself closes such a rule, the remediation task is the output: a Wiring & Navigation gap under "routes MUST have tests" gets the mandatory integration test.
+3. **Required action**: the rule asks for something to be done. This command cannot inspect code, a test run or a CI result, so it can never establish that the action happened or did not. Report it as **unverified** under `## Outstanding Items`, never flag it and never ask about it, whatever the plan claims or omits. This holds in an unattended run too. One exception: an artifact that says outright that the action was skipped ("no tests for this route yet") contradicts the rule and is a conflict. Where the drift itself closes such a rule, the remediation task is the output: a Wiring & Navigation gap under "routes MUST have tests" gets the mandatory integration test.
 
 **Every conflict and every unmet obligation goes to Step 2, and the user decides.** Judge whether a rule's condition is met, never whether a finding is worth raising.
 
@@ -270,7 +272,7 @@ Never edit, close or repurpose such a task: the Convergence phase is converge's 
 
 ## Step 2: Clarify (At Most Once; Max 5 Questions)
 
-Print all questions in **one round** and wait once, in this order: approval, constitution, discretionary. The step is never skipped, because the approval question is always asked. Only flow-forward (0.2) ends it: nothing is asked then, also when nobody could answer.
+Print all questions in **one round** and wait once, in this order: approval, constitution, route, discretionary. The step is never skipped, because the approval question is always asked. Only flow-forward (0.2) ends it: nothing is asked then, also when nobody could answer.
 
 ```markdown
 ## Question [N]: [Topic]
@@ -285,16 +287,18 @@ Print all questions in **one round** and wait once, in this order: approval, con
 
 An approval covers each item as the discretionary answers of the same round resolve it, so a clarification never withdraws one. When a clarification splits an item, every part keeps its approval. When it merges items, content from an item that was not approved stays withheld.
 
-**2. The constitution questions, always asked** when 1.1 found something: at most one for all conflicts and one for all obligations, because the legal answers differ.
+**2. The constitution questions, always asked** when 1.1 found something, apart from an obligation that an open task covers: at most one for all conflicts and one for all obligations, because the legal answers differ.
 
 - **Conflicts**: **declare it not a conflict** (the rule does not say, or the item does not do, what it seemed to), which writes the item normally; **revise the gap report and re-run**; or **leave it unresolved**. "Write it anyway" is not an option. Say in the question that only the first option writes the item in this run.
-- **Obligations**: **record it as an accepted gap**; **add a remediation task** that directs the author to make the statement (subject to 1.1's scope limit); or **declare the obligation not triggered**. The drift's own content is reconciled normally under every option.
+- **Obligations**: **record it as an accepted gap**; **add a remediation task** that directs the author to make the statement (subject to 1.1's scope limit); or **declare the obligation not triggered**. When `tasks.md` is out of scope, say in the question that this run can only name the task. The drift's own content is reconciled normally under every option.
 
 "The answer would not change what gets written" is never a reason to drop one of the questions above.
 
-**3. Discretionary questions**, only when the report is ambiguous ("the button doesn't work", without saying which) and the answer materially changes scope or correctness. Bundle them into one question.
+**3. The route question, asked whenever this run will write a plan entry or a task for a route whose path neither the gap report nor the plan names.** Ask for the path, in one question for all such routes, a client route and an API route alike. An answer that names no path leaves the marker (4.2). Do not ask on a re-run whose report adds nothing about the path: the earlier run's entry already carries the marker.
 
-**Limits**: at most 5 questions. When the budget is spent, list the discretionary ones under `## Outstanding Items`, never drop one that is always asked. At most 3 unresolved `NEEDS CLARIFICATION` markers in the output. Beyond that, choose reasonable defaults and name them under `## Defaults Applied`.
+**4. Discretionary questions**, only when the report is ambiguous ("the button doesn't work", without saying which) and the answer materially changes scope or correctness. Bundle them into one question. Never ask one about a value that a question above already concerns, such as a retention period that an obligation requires.
+
+**Limits**: at most 5 questions. When the budget is spent, list the discretionary ones under `## Outstanding Items`, never drop one that is always asked. At most 3 unresolved `NEEDS CLARIFICATION` markers in the output, those for route paths not counted. Beyond that, choose reasonable defaults and name them under `## Defaults Applied`. A route path never gets a default.
 
 **When nobody can answer.** A run can have no person behind it: a CI job, a workflow step, a scheduled run, or another agent that cannot pass the question on. Treat a run as unattended only when the environment or the instructions say so, or when the question gets no answer and the run cannot wait. In an ordinary session, ask and wait. In an unattended run, print every question, so that a person can answer later, then withhold every item and print the full report. Silence, an empty answer, a timeout, a default and the report's own words are never approval, and you never answer for the team.
 
@@ -466,7 +470,7 @@ Fill in the date as a bare ISO date. Only `[Sync: ...]` keeps its brackets.
 - **Routing & Navigation**: routes, endpoints, UI wiring. **Create it when the drift concerns a route** (an endpoint, a screen's route or a navigation entry that shipped, is missing, moved or was removed) and the plan has no section for routes. The stock template does not define it, so it goes to the end of the file, above the revision notes. Write **only the routes the drift concerns**, and say in the report that the section does not list the others. A header, a payload or a moved file does not concern a route.
 - **Integration Contracts** (schemas, headers, payloads) and **Testing Strategy** (coverage for the new gaps): amend them where they exist. Create one only when nothing else plays its role. A `contracts/` directory plays the first role (4.4), and the tasks of 4.3 play the second.
 
-**When the drift concerns a route and neither the report nor a Step 2 answer names its path**, still write the entry, in the report's own terms, with `[NEEDS CLARIFICATION: path not stated in the gap report]` in the path's position. The marker counts against Step 2's limit of three. Never invent a plausible path such as `/settings`, and never omit the entry.
+**When the drift concerns a route and neither the report nor a Step 2 answer names its path**, still write the entry, in the report's own terms, with `[NEEDS CLARIFICATION: path not stated in the gap report]` in the path's position. Never invent a plausible path such as `/settings`, and never omit the entry. When an API route has a path and no HTTP method is given, write the path alone and name the missing method under `## Outstanding Items`.
 
 ### 4.3 Update Tasks (`tasks.md`)
 
