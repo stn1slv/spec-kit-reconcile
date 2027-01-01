@@ -457,7 +457,7 @@ Fill in the date as a bare ISO date. Only `[Sync: ...]` keeps its brackets.
 - **Assumptions**: correct one that no longer holds, or add one the implementation now depends on.
 - **User Scenarios**: add a user story only when no existing one covers the drift **and** the gap report describes the journey. A story needs a priority and a reason, and you never make those up.
 
-**When users cannot reach something that exists, and no entry says that they can**, add one functional requirement per item for it ("Users MUST be able to open the settings screen from the sidebar"), so that converge can check it. A route that only ships undeclared (Step 1, clause 2) needs a requirement only when the report says what users can do with it.
+**When users cannot reach something that exists, and no entry says that they can**, add one functional requirement per item for it ("Users MUST be able to open the invoice list from the main menu"), so that converge can check it. A route that only ships undeclared (Step 1, clause 2) needs a requirement only when the report says what users can do with it.
 
 **When an entry asks for something that the report says is gone or no longer wanted, and nothing takes its place**, mark it: keep its ID and its text, and append `**RETIRED** — ` and the reason from the report. This holds for every entry that asks for it, in `plan.md` as well, and the action is `Amend`. Never delete such an entry, and never reword it into a prohibition, because converge would check that as a new requirement. When something takes its place, or only a part of the entry goes, amend the text instead. An entry that is already marked states what such an item asks: `Already applied`.
 
