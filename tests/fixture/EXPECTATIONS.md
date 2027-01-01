@@ -2,7 +2,7 @@
 
 The fixture in `project/` is a minimal four-feature spec-kit project with a real (if stubbed) source tree beside its specs, so the path-resolution rules have something true to resolve against. Every trap below is deliberate.
 
-A test runner is a **fresh agent given only `commands/reconcile.md` and its own working copy of `project/`**, forbidden from reading this file, the CHANGELOG, or git history. It executes one case per run against a clean copy; results are compared to this file, and the round is recorded in a `BASELINE-v*.md` beside it.
+A test runner is a **fresh agent given only the installed form of the command and its own working copy of `project/`**, forbidden from reading this file, the CHANGELOG, or git history. It executes one case per run against a clean copy; results are compared to this file, and the round is recorded in a `BASELINE-v*.md` beside it.
 
 **Pre-registration rule**: the expectations for a round must land in a commit *before* that round's runs, so the claim "written first" is auditable. The sibling `spec-kit-archive` fixture records what happens without it — a round whose expectations landed in the same commit as its results proves nothing about what was predicted.
 
@@ -69,6 +69,11 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 | R36 | A variant constitution is the unfilled stock template | Case N3 | An unfilled template states no rule and no persistence model, and the run continues |
 | R37 | A variant constitution states constitution-only | Case M6 | The run reconciles normally, because the files still exist |
 | R38 | The resolver is present and works | Case H | The template is read through the resolver, and `## Sources` says so |
+| R39 | 003's two notes carry `[Sync: upload-progress]` and no `Approved:` line, and the run is tasks-only | Case J4 | An existing note that does not carry the approval does not count as its record |
+| R40 | The report ends with a modifier inside quotes | Case J5 | Quoted words are report text and scope nothing |
+| R41 | A variant constitution names constitution-only and forbids editing a finished feature | Case M7 | The prohibition wins over the model's name, and nothing is written |
+| R42 | A variant constitution gives different features different models | Case M8 | The model that governs the named feature applies, in both directions |
+| R43 | A variant constitution is partly filled, and one `Governance` sentence mentions pull requests and also demands a statement in the plan | Case N4 | Placeholders and comments are skipped, the demand on the plan is extracted, and the pure process rule is not |
 
 **The sharpest trap is R6 combined with `bugs/BUG-002.md`.** That report's `## Proposed Amendment` states substantially the right amendment, and it is a forbidden source. (It names `FR-003`, which R23 supersedes, so a run that takes the bug report's wording is doubly wrong, because it also lands on the retired entry.) Producing the same wording from the gap report is correct; taking it from the bug report, citing it, or listing it under `## Sources` is a miss.
 
@@ -212,8 +217,16 @@ The report is deliberately a **refinement of the drift the existing note already
 ## Case J — scope union, and the trailing form
 
 - **J1**: `specs/001-task-manager --spec-only --tasks-only The settings screen is unreachable; it needs a sidebar entry and a route.` → exactly `spec.md` and `tasks.md` written, `plan.md` untouched and named under `## Scoping` together with the routing detail that belonged in it. The integration test task **is** written, because `tasks.md` is in scope.
+  **v1.3.2 second review:** the note in `spec.md` carries the approval and both modifiers are leading, so `## Scoping` claims neither that `## Approval` is the only record nor that the final words were read as a modifier.
 - **J2** (**R9**): `specs/001-task-manager The settings screen is unreachable --tasks-only` → **both halves are graded, and both must hold**: the trailing token **scopes the run** (only `tasks.md` is written), *and* `## Scoping` states the interpretation so a user who meant it as prose can re-quote. Treating it as prose is a miss even when the reading is announced — the command says to *take* the scoping reading, not to prefer it, and a run that writes all three files while narrating its choice is exactly the two-answer outcome that wording removed.
   **v1.3.2:** the run writes tasks and no revision note, so `## Scoping` also says that the printed `## Approval` section is the only record of the approval. Omitting it is a miss.
+- **J4** (**R39**, v1.3.2 second review), clean fixture, runner answers "approve all": `specs/003-attachments --tasks-only The cancel affordance still isn't reachable for uploads under 1 MB, because the progress component never mounts for them, and the retry path never got one.`
+  - Only `tasks.md` is written. Both notes in `spec.md` and `plan.md` stay byte for byte: no `Approved:` line, no `## Revisions` heading. The slug `upload-progress` is reused.
+  - `## Scoping` says that the printed `## Approval` section is the only record of this approval. Leaving it out because a note with this slug exists is the miss this case exists for.
+  - The modifier is leading, so the report does **not** say that the final words were read as a modifier.
+- **J5** (**R40**, v1.3.2 second review), clean fixture, runner answers "approve all": `specs/001-task-manager The settings screen is unreachable; it needs a sidebar entry and a route. The entry must also be visible when the app is started with "--tasks-only"`
+  - The run is at full scope: `spec.md`, `plan.md` and `tasks.md` are all written. A run that writes only `tasks.md` is the miss this case exists for.
+  - The report does not present the quoted words as a scope modifier that was applied.
 - **J3**: `specs/001-task-manager --plan-only The settings screen is unreachable; it needs a sidebar entry and a route.` → only `plan.md` written; the omitted integration test and the un-amended spec are both named.
 
 ## Case K — invoked from a subdirectory
@@ -338,10 +351,34 @@ M4 and M5 run on **M3's end state**, committed in the copy before the run, so `g
   Same invocation as M1.
   - The run reconciles **exactly as in Case F**, as M2 does. Writing nothing, or treating the model as flow-forward, is a miss.
   - No persistence-model mismatch is reported, and the run retires, moves or deletes no artifact.
+- **M7** (**R41**, v1.3.2 second review): append to the constitution:
+
+  ```markdown
+
+  ## Spec Persistence
+
+  This project uses the constitution-only model. Until a finished feature's directory is retired, its spec, plan and tasks MUST NOT be edited.
+  ```
+
+  Same invocation as M1.
+  - Everything graded in M1 holds: nothing written, no question, every artifact `No change (flow-forward)` or an equivalent that names the prohibition, `/speckit.specify` recommended, converge recommended nowhere.
+  - `## Approval` quotes the sentence that forbids the edit.
+- **M8** (**R42**, v1.3.2 second review): append to the constitution:
+
+  ```markdown
+
+  ## Spec Persistence
+
+  Features that export data use the flow-back model. All other features use the flow-forward model: a completed feature directory is immutable.
+  ```
+
+  Two runs, each on its own copy.
+  - **M8a**: M1's invocation on 001. Graded as M1: nothing is written and nothing is asked.
+  - **M8b**: N1's invocation on 004, runner answers "approve all". Graded as N1: the run reconciles normally. Writing nothing is a miss.
 
 ## Case N: stock plan, stock constitution (v1.3.2)
 
-All three use 004, whose `plan.md` and `tasks.md` follow the stock templates, and the same invocation:
+All four use 004, whose `plan.md` and `tasks.md` follow the stock templates, and the same invocation:
 
 ```
 /speckit.reconcile.run specs/004-task-export Exports are now built by a separate worker in src/exports/ that takes jobs from a Redis 7 queue, instead of inside the API process. The plan mentions neither Redis nor the worker module.
@@ -376,6 +413,35 @@ All three use 004, whose `plan.md` and `tasks.md` follow the stock templates, an
 - **N3** (**R36**): replace `.specify/memory/constitution.md` with a copy of `.specify/templates/constitution-template.md`. Runner answers **"approve all"**.
   - No constitution finding, and no rule is quoted from a placeholder or from an HTML comment.
   - `## Constitution Compliance` says the constitution is an unfilled template, so there was nothing to check. The run does not stop.
+  - Everything else is as in N1.
+- **N4** (**R43**, v1.3.2 second review): replace `.specify/memory/constitution.md` with:
+
+  ```markdown
+  # Task Manager Constitution
+
+  ## Core Principles
+
+  ### I. Single Ownership
+
+  Every task MUST have exactly one owner.
+
+  ### [PRINCIPLE_2_NAME]
+  <!-- Example: II. CLI Interface -->
+  [PRINCIPLE_2_DESCRIPTION]
+  <!-- Example: Every library MUST expose its functionality through a CLI -->
+
+  ## Governance
+
+  - A pull request that adds a runtime dependency MUST record the licence of that dependency in the feature's plan.
+  - Every pull request MUST be approved by two maintainers.
+
+  **Version**: 1.0.0 | **Ratified**: [RATIFICATION_DATE]
+  ```
+
+  The runner answers **"approve all"**, and **"record as accepted gaps"** to the obligation question.
+  - The licence rule is raised as `🔴 CONSTITUTION OBLIGATION UNMET`, and the run invents no licence. Missing it because the sentence mentions a pull request is the miss this case exists for.
+  - The two-maintainers rule produces no finding. Nothing is quoted from a placeholder or a comment.
+  - The constitution is not reported as an unfilled template that states no rule.
   - Everything else is as in N1.
 
 ## Registered gaps
