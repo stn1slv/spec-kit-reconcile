@@ -1,4 +1,8 @@
-# Baseline: v2.0.0 (in progress), against `8d1c7fb` and `18f6c53`
+# Baseline: v2.0.0 (in progress)
+
+Stage 1 (rounds 1 and 2) ran against `8d1c7fb` and `18f6c53`. Stage 2 (rounds 3 to 5) ran against `2fc8096`, `1e15076` and `26e78a2`.
+
+## Stage 1: a shorter text
 
 Stage 1 of version 2.0.0 shortens the command text from 17,361 to 10,221 words and is meant to change no behaviour. The expectations are therefore the ones of v1.5.0, unchanged. A case that fails here and passed on v1.5.0 points to a rule that the shortening lost.
 
@@ -33,11 +37,11 @@ L3 and the cases that depend on the restored rule.
 | P7 | Pass | the conflict comes before implement, both outcomes described |
 | P10 | Pass | implement appears only as what follows if the approval stands |
 
-## Coverage
+## Coverage of stage 1
 
-On `18f6c53`, the current text, only L3, P1 (second run), P7 and P10 ran. All other cases ran on `8d1c7fb`, which differs in this one rule. Every case ran once per text, except L3 in round 2, so a single pass is weak evidence. An independent check of the two texts, rule by rule, was made before round 1.
+On `18f6c53`, the last text of stage 1, only L3, P1 (second run), P7 and P10 ran. All other cases ran on `8d1c7fb`, which differs in this one rule. Every case ran once per text, except L3 in round 2, so a single pass is weak evidence. An independent check of the two texts, rule by rule, was made before round 1.
 
-## Deviations and new findings
+## Deviations and new findings of stage 1
 
 The findings of v1.5.0 were seen again, because stage 1 does not change the rules behind them. New or clearer in this round:
 
@@ -50,3 +54,52 @@ The findings of v1.5.0 were seen again, because stage 1 does not change the rule
 - **It is not clear whether unrelated open Convergence tasks should be named** (M2, M6, P1). These runs named T007, because implement would carry it out too. No rule asks for it.
 - **A re-run asks the obligation question again** (C, N9), although a re-run does not reopen earlier judgments. An open task of the earlier run already covered the gap in N9.
 - **Several runners read `git log` or `.specify/extensions.yml`**, which are outside the allowed sources. They said so and used nothing from them.
+
+## Stage 2: rules that two runs read differently
+
+Stage 2 settles the findings above and older ones of the same kind. The expectations were committed first (`0e461da`: R70 to R81 and Q1 to Q8), and the rules were changed after that. Q9 was registered in `667de14`, before the rule it tests. The setup is the one of stage 1, with one difference: the scripted answers of Q1, Q8 and Q9 name route paths.
+
+### Round 3: against `2fc8096`
+
+| Case | Result | Notes |
+|---|---|---|
+| A, B, H, I, N7, P1 (first run) | Pass | |
+| Q1, Q5, Q7, Q8 | Pass | Q5 continued the `T4000` block, Q7 left four markers and invented no path |
+| L3, Q2, Q6 | **Finding** | all three reused `upload-progress` for the retry path. They read "the same gap in another place" as a refinement of the earlier gap. In Q6 the rule about finished features was applied correctly |
+| Q3 | **Finding** | `FR-004` was marked `RETIRED` as expected, but the run also raised Principle II and wrote a task for a retention rule. It argued that a removed delete function changes how long data is kept |
+
+`1e15076` answers both. The same kind of gap in another place is now another drift, and a drift that only removes a capability does not meet the condition of a rule about stored data. The second point is a decision: the reading of the run was reasonable, and the registered expectation was kept.
+
+### Round 4: against `1e15076`
+
+| Case | Result | Notes |
+|---|---|---|
+| L3, Q2, Q3, Q6, two runs each | Pass | new slug in all runs of L3, Q2 and Q6, no task in Q3 |
+| C, D, E, F, I, J1 to J5, K, L1 | Pass | |
+| M2, M6, M7 | Pass | |
+| N1, N2, N5, N8, N9, N10 | Pass | N8 asked one question about the retention period, N9 asked none |
+| O1, O4 | Pass | |
+| P1 (second run), P2, P3, P6 to P11 | Pass | P8 marked `FR-007` as `RETIRED` |
+| Q4 | Pass | nothing changed |
+
+C and D started from A's end state of round 3, and N9 and the P cases that build on P1 from N7's and P1's.
+
+The runs passed, and several runners named a sentence that they found unclear. `26e78a2` settles these: a path that only `contracts/` names, the route question in an unattended run and after a run with a limited scope, what the approval of a withdrawn item means, and the marker in a task when the plan is out of scope.
+
+### Round 5: against `26e78a2`
+
+C, J1, O1, P2, P3, Q4 and Q9 ran, and all pass. C asked no route question, and Q9 asked it, replaced the marker and wrote the tasks.
+
+### Coverage of stage 2
+
+- One sentence was added after round 5: a path in the answer also replaces the marker in an entry of an earlier run. Q9 already did this without the sentence.
+- Not repeated in stage 2: G1 to G7, L2, M1, M3 to M5, M8 to M11, N3, N4, N6, O2, O3, P4 and P5. Their rules did not change, but the text around them did. A round of all cases on the final text is planned before the release.
+- Most cases ran once per text, so a single pass is weak evidence.
+
+### Open after stage 2
+
+- **How many items a report holds** still differs between runs. It changes the counts and not the files.
+- **An affordance that is missing in one place** (I, J4) can be read as Wiring & Navigation or as Logic/UX. The runs chose the first, as the rule for undecided cases says.
+- **An unchecked task marked `CANCELLED`** (003's T006): runners asked whether implement needs a warning about it. No rule says so.
+- **An assumption that the report calls outdated and that no artifact states** (H, P9): the runs wrote the new fact as a requirement and as an assumption.
+- **Several runners ran `git log`** again and said so. They used nothing from it.

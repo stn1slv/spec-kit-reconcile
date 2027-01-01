@@ -298,7 +298,7 @@ An approval covers each item as the discretionary answers of the same round reso
 
 "The answer would not change what gets written" is never a reason to drop one of the questions above.
 
-**3. The route question, asked whenever this run will write a plan entry or a task for a route whose path neither the gap report nor one of the feature's artifacts names.** Ask for the path, in one question for all such routes, a client route and an API route alike. An answer that names no path leaves the marker (4.2). A re-run that finds the route's entry and tasks already in place writes nothing for the route, so it does not ask.
+**3. The route question, asked whenever this run will write a plan entry or a task for a route whose path neither the gap report nor one of the feature's artifacts names.** Ask for the path, in one question for all such routes, a client route and an API route alike. An answer that names no path leaves the marker (4.2). A path in the answer also replaces the marker in an entry of an earlier run. A re-run that finds the route's entry and tasks already in place writes nothing for the route, so it does not ask.
 
 **4. Discretionary questions**, only when the report is ambiguous ("the button doesn't work", without saying which) and the answer materially changes scope or correctness. Bundle them into one question. Never ask one about a value that a question above already concerns, such as a retention period that an obligation requires.
 
