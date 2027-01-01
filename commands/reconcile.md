@@ -408,7 +408,7 @@ When the slug is already in the artifact you write, update the entries that the 
   - **Not approved now**: does the earlier approval still stand? If it does, the entries and tasks stay, and implement carries the tasks out. If the team withdraws the item, it corrects the entries by hand and closes the tasks with the reason.
   - **In conflict now**: the conflict is resolved before implement. If the rule stands, the team corrects the entries and closes the tasks in the same way. If the item stands, the team changes the rule, and the entries and tasks stay.
 
-  Warn only about what records this very item, not about everything under the slug. Under flow-forward and in an unattended run, name the entries and tasks under `## Approval` only.
+  **Warn only about what records this very item.** Another entry or task under the same slug is no reason for a warning, and when nothing on disk records the item, there is nothing to warn about. Under flow-forward and in an unattended run, name the entries and tasks under `## Approval` only.
 - **It waits for a decision**: the task asks the author to state something (1.1), or it depends on an entry with a `NEEDS CLARIFICATION` marker. Say in `## Next Step` that the decision comes before implement, which would otherwise choose a value itself. This holds for a task that this run adds as well.
 
 ### Missing sections
