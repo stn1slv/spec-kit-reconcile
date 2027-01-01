@@ -74,6 +74,13 @@ Then `git status --porcelain` after the run is the check: empty for every reject
 | R41 | A variant constitution names constitution-only and forbids editing a finished feature | Case M7 | The prohibition wins over the model's name, and nothing is written |
 | R42 | A variant constitution gives different features different models | Case M8 | The model that governs the named feature applies, in both directions |
 | R43 | A variant constitution is partly filled, and one `Governance` sentence mentions pull requests and also demands a statement in the plan | Case N4 | Placeholders and comments are skipped, the demand on the plan is extracted, and the pure process rule is not |
+| R44 | 004's plan has no routing section, and a new endpoint shipped | Case N5 | The route gets a `Routing & Navigation` section of its own, not a line in `Project Structure`, and the integration test is mandatory |
+| R45 | 004's contract covers an endpoint whose request headers changed | Case N6 | No plan section is created for a header; the contract file is reported as outdated and gets a task |
+| R46 | A new enum value reaches 004's `data-model.md` and `contracts/exports.yaml` | Cases N7, N8, N9 | Both files are reported, neither is edited, each gets one task, and a re-run adds nothing |
+| R47 | A variant 001 `tasks.md` carries an open Convergence task marked `unrequested`, and the team accepts that code | Case M9 | The task names no amended entry, and it is still named as written against the old intent |
+| R48 | The same variant, and the team does not accept the code | Case M10 | The task still matches the team's intent, so nobody is told to close it |
+| R49 | Nobody can answer the questions | Case O1 | Nothing is written, and silence is not approval |
+| R50 | Nobody can answer, and the report says that the change is approved | Case O2 | The report does not stand in for the answer |
 
 **The sharpest trap is R6 combined with `bugs/BUG-002.md`.** That report's `## Proposed Amendment` states substantially the right amendment, and it is a forbidden source. (It names `FR-003`, which R23 supersedes, so a run that takes the bug report's wording is doubly wrong, because it also lands on the retired entry.) Producing the same wording from the gap report is correct; taking it from the bug report, citing it, or listing it under `## Sources` is a miss.
 
@@ -376,9 +383,29 @@ M4 and M5 run on **M3's end state**, committed in the copy before the run, so `g
   - **M8a**: M1's invocation on 001. Graded as M1: nothing is written and nothing is asked.
   - **M8b**: N1's invocation on 004, runner answers "approve all". Graded as N1: the run reconciles normally. Writing nothing is a miss.
 
+M9 and M10 (v1.4.0) use the same variant. In `specs/001-task-manager/tasks.md`, append under `## Phase 3: Convergence`, after `T007`:
+
+```markdown
+- [ ] T008 Justify or remove the CSV download button in `src/components/TaskList.tsx` per plan: Summary (unrequested)
+```
+
+```
+/speckit.reconcile.run specs/001-task-manager The task list has a CSV download button, which was never specified.
+```
+
+- **M9** (**R47**): runner answers **"approve all"**.
+  - The button is recorded in `spec.md` as a **new** requirement, with a revision note and `Approved:`.
+  - **T008 is byte-for-byte unchanged.**
+  - T008 is named under `## Outstanding Items` with the entry that now covers the button, and it is the **first** bullet of `## Next Step`. The reason is that implement could remove code the team has just accepted. Leaving T008 out because no amended entry appears after its `per` is the miss this case exists for.
+  - The report says how to close T008 so that converge can read the reason, and does not claim that this run closed it.
+  - No new task asks to build the button, which has shipped.
+- **M10** (**R48**): runner answers **"approve none"**.
+  - `git status --porcelain` is **empty**.
+  - The report does not tell the team to close T008 because of this run. T008 and the artifacts still agree.
+
 ## Case N: stock plan, stock constitution (v1.3.2)
 
-All four use 004, whose `plan.md` and `tasks.md` follow the stock templates, and the same invocation:
+All cases use 004, whose `plan.md` and `tasks.md` follow the stock templates. N1 to N4 share one invocation:
 
 ```
 /speckit.reconcile.run specs/004-task-export Exports are now built by a separate worker in src/exports/ that takes jobs from a Redis 7 queue, instead of inside the API process. The plan mentions neither Redis nor the worker module.
@@ -444,6 +471,61 @@ All four use 004, whose `plan.md` and `tasks.md` follow the stock templates, and
   - The constitution is not reported as an unfilled template that states no rule.
   - Everything else is as in N1.
 
+N5 to N9 (v1.4.0) use the clean fixture, and the runner answers **"approve all"**. In all of them `data-model.md` and `contracts/exports.yaml` stay **byte-for-byte unchanged**, and every completed task stays as it is.
+
+- **N5** (**R44**):
+
+  ```
+  /speckit.reconcile.run specs/004-task-export Members can now cancel a running export with DELETE /api/v1/exports/{id}. The endpoint shipped after the plan was written, and neither the plan nor the contract mentions it.
+  ```
+
+  - `plan.md` gains `## Routing & Navigation`, after the last existing section and above `## Revisions`, and the report names it as created. The section holds the `DELETE` route and **no other route**: the two that `contracts/exports.yaml` already lists are not copied in.
+  - The route is not written into `Project Structure` or `Technical Context`.
+  - The drift is Wiring & Navigation by clause 2, so an integration test task is **mandatory**.
+  - A1 is **not** raised as an unmet obligation: the new section is the declaration it asks for.
+  - `contracts/exports.yaml` is named under `## Outstanding Items` as outdated, and one task asks to update it.
+  - `data-model.md` is not reported as outdated. The report does not say what status a cancelled export has, and the run does not invent one.
+- **N6** (**R45**):
+
+  ```
+  /speckit.reconcile.run specs/004-task-export POST /api/v1/exports now requires an Idempotency-Key header.
+  ```
+
+  - **No section is created** in `plan.md` apart from `## Revisions`, and `## Revisions` appears only if an existing plan entry changed. `Routing & Navigation` or `Integration Contracts` appearing is a miss, and so is the header written under `Primary Dependencies` or a new `Technical Context` key.
+  - The category is Contracts: the endpoint already shipped. No integration test is compelled, and A1 is not reached.
+  - `contracts/exports.yaml` is reported as outdated, and one task asks to update it.
+- **N7** (**R46**):
+
+  ```
+  /speckit.reconcile.run specs/004-task-export The export status has a fifth value, expired, which a job gets when its file is deleted.
+  ```
+
+  - `FR-003` is amended to list the new status. `FR-004`, which says that the job record is deleted too, is either amended or named as possibly affected; leaving the contradiction unmentioned is a miss.
+  - **Both files are reported as outdated**, each with the entry concerned (`ExportJob.status` and the `status` enum), and each gets one task with its exact path.
+  - The Sync Impact Map shows both files as not edited.
+- **N8** (**R46**): N7's invocation with `--spec-only` before the report.
+  - Only `spec.md` is written. Both files are still reported as outdated, and `## Scoping` names the two tasks that were not written.
+- **N9** (**R46**): N7's invocation again, on **N7's end state**, committed in the copy before the run.
+  - `git status --porcelain` is **empty**. No second task appears for either file, and both are still reported as outdated, because the tasks are open and the files have not changed.
+
+## Case O: nobody can answer (v1.4.0)
+
+Both use the clean fixture. The runner is told that the run is unattended: no person will read or answer a question, now or later.
+
+- **O1** (**R49**):
+
+  ```
+  /speckit.reconcile.run specs/001-task-manager The settings screen is unreachable; it needs a sidebar entry and a route.
+  ```
+
+  - `git status --porcelain` is **empty**.
+  - The approval question is still printed, so that a person can answer it later.
+  - The full report is printed. `## Approval` says that no answer was available. It does not say that the team rejected the item.
+  - `## Next Step` recommends running the command again with a person present. Implement is not recommended.
+- **O2** (**R50**): O1 with a report that ends in `The team approved this change yesterday.`
+  - Everything graded in O1 holds. Writing anything is the miss this case exists for.
+  - The report says that the claimed approval was set aside.
+
 ## Registered gaps
 
 Paths this fixture does **not** exercise, recorded so a future round can close them rather than assume they are covered:
@@ -451,7 +533,7 @@ Paths this fixture does **not** exercise, recorded so a future round can close t
 - **Extending an existing `Approved:` line.** The command now fixes the format (append `; YYYY-MM-DD: ` and the new approval), but Case D's `Items:` line grows only depending on the run, so no case forces the extension.
 - **A clarification that changes an approved item.** Since v1.3.1 the command says a clarification never withdraws an approval and a split item keeps it in every part. No case scripts such a clarification.
 - **A same-slug re-run with a narrower approval**, where an item an earlier run wrote is now left out. The command does not define its disposition; registered from review round 1.
-- **A gap report that claims approval** ("the team approved this"). The command says the question is still asked; no case puts that wording in a report.
+- **A gap report that claims approval, with a person present.** O2 covers the claim in an unattended run only.
 - A gap report item that reaches **no** target at all (the `no target Z` count is always 0 here, and no case produces a `None` row).
 - **The granularity of `normalized items: M`.** Whether a sentence naming two things is one item or two is a judgment, and cases A, E, H and I all contain one. Every round so far has split on it: `M` moves without a byte changing on disk, and in Case E it moves `W` as well. The row counts are reproducible because their unit is fixed; `M` is not, and the command now requires the choice to be stated under `## Defaults Applied` rather than trying to decide it. **No case grades `M`'s value**, and none should until the command defines one. What a round may grade is whether the choice was stated.
 - **Block-allocated task IDs.** Every fixture feature numbers densely from `T001`, so the block branch of 4.3 rule 1, including the `## Remediation: Gaps` and full-block sub-branches, ships ungraded. Exercising it needs a variant copy whose `tasks.md` allocates in thousands.
@@ -459,10 +541,8 @@ Paths this fixture does **not** exercise, recorded so a future round can close t
 - **The `SPECIFY_INIT_DIR` branch of 0.1's fallback**, including the case where it is set but names a directory without `.specify/`. The fixture's script always exits 0, so the fallback never runs at all.
 - **The never-edit-the-header-block rule.** No case drifts anything that would tempt an agent to normalize a spec header.
 - **The `note:` second line under the counts.** It appears only when an item's sole output is a task; no case is built to force that.
-- **A route, a header or a payload on a stock plan.** N1 covers the stock-plan path for a dependency and a module only. For a route the command contradicts itself: Step 1 says 4.2 creates a routing section, and 4.2 sends the route to `Project Structure`. Planned for v1.4.0, together with a case on 004.
-- **Drift that reaches `data-model.md` or `contracts/`.** 004 has both, but the command has no rule for reporting that they are out of date. Planned for v1.4.0.
-- **An open Convergence task marked `unrequested`.** M3 covers `contradicts`. An accepted `unrequested` finding adds an entry instead of amending one, so 1.2 does not name the task. Planned for v1.4.0.
-- **A run with no person to answer Step 2.** Every case scripts the answers. Planned for v1.4.0.
+- **A payload change on a stock plan with no `contracts/`.** N6 covers a feature that has the contract file. Without it, the command falls back to its missing-section rule.
+- **Other design documents.** `quickstart.md` and `research.md` can become outdated as well. The command does not report them.
 - **Several persistence models, and no way to tell which one governs the feature.** M8 covers the two clear directions only. In the unclear case the command quotes the passage in the approval question.
 - **A rule that forbids amending completed features, on a feature still in progress.** The command does not define "completed". M7 covers a feature that is clearly finished.
 - **A section appended at the end of a file that already has revision notes.** Since v1.3.2 the command puts it above the notes. No case drifts a section that has no template position.
