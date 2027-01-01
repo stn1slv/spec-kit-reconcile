@@ -35,7 +35,7 @@ You can install this extension via the Spec-Kit CLI:
 ```bash
 specify extension add reconcile --from https://github.com/stn1slv/spec-kit-reconcile/archive/refs/tags/v1.4.0.zip
 ```
-*(Note: Replace `v1.3.2` with the latest release version)*
+*(Note: Replace the version in the link with the latest release version)*
 
 To upgrade an existing installation, add `--force`. Without it the CLI refuses to overwrite the installed version:
 

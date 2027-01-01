@@ -316,6 +316,8 @@ This command is not the only writer of these three files. A bugfix extension pat
 
 Never edit such a task, of either kind, never close it and never repurpose it: the Convergence phase is converge's ledger. Name each one under `## Outstanding Items` with the entry it traces to, or the entry that now records the code, and say in `## Next Step` that the team should resolve or close it before running implement. Say how to close it: mark it `[X]` and add the reason to its line, for example `(closed: accepted, see FR-015)`. The reason matters, because converge reads every task as intent whatever its checkbox shows.
 
+**Advise closing it only when an entry on disk records the code.** When a scope modifier kept that entry out of this run and no earlier run wrote it, the task is still named and still comes first in the Next Step, because implement could remove accepted code. The advice is then to run this command again with the spec in scope, and to close the task after that. Say that the entry does not exist yet, and never cite an ID that no artifact contains.
+
 ---
 
 ## Step 2: Clarify (At Most Once; Max 5 Questions)
@@ -330,7 +332,7 @@ If the gap report is ambiguous (e.g., "the button doesn't work" without saying w
 
 - An item the answer does not include is **withheld**, exactly like an item with an unresolved conflict (below): written nowhere, and given its disposition under `## Approval` (it is not listed again as withheld or outstanding under `## Constitution Compliance` or `## Outstanding Items`; a moot finding on it and the Next Step may still name it) with the recommendation to run `__SPECKIT_COMMAND_CONVERGE__`, which checks the code against the artifacts as they stand.
 - Approval never overrides a conflict: an approved item whose conflict stays unresolved is still withheld.
-- A constitution finding on an item that is not approved is moot. Record it as moot under `## Constitution Compliance`, whatever answer its own question received.
+- A constitution finding on an item that the answer left out is moot. Record it as moot under `## Constitution Compliance`, whatever answer its own question received.
 - **Approve none** is a valid outcome, not an error: the run writes nothing at all, including the retroactive `## Revisions` heading of Step 4, and still prints the report, with every artifact shown as `No change (all items withheld)` in the Sync Impact Map.
 
 **When nobody can answer, write nothing.** A run can have no person behind it: a CI job, a workflow step, a scheduled run, or another agent that started this command and cannot pass the question on. Treat a run as unattended only when the environment or the instructions say so, or when the question gets no answer and the run cannot wait. In an ordinary session, ask and wait.
@@ -338,6 +340,7 @@ If the gap report is ambiguous (e.g., "the button doesn't work" without saying w
 - **Silence is never approval**, and neither is an empty answer, a timeout, a default, or the gap report's own words (Gap Report Contract). Do not answer the question on the team's behalf.
 - Print every Step 2 question as usual, so that a person can answer it later. Then treat every item as withheld for lack of an answer, write nothing, and print the full report. Every artifact shows `No change (no answer to the approval question)` in the Sync Impact Map.
 - Under `## Approval`, say that no answer was available. That is not a rejection, so do not report one. Recommend running the same command again with a person present, and do not recommend converge or implement for these items.
+- A constitution finding from 1.1 **waits for an answer** as well. Record it under `## Constitution Compliance` as `no answer available`, with the rule. It is not moot, because nobody rejected the item, and it is not an unresolved conflict, because nobody left it unresolved. Do not list it again under `## Outstanding Items`, and give it no recommendation of its own: the next run asks the question again.
 
 **Always ask** about the CRITICAL findings from 1.1. Ask **conflicts and obligations as separate questions**, bundling all of each category into one, because the two take different answers: an obligation may be closed as an accepted gap and a conflict may not.
 
@@ -530,7 +533,7 @@ The date and the slug above are **filled in, not copied**: write the ISO date ba
 - **Revision Note**: Add or amend a revision note if any section was modified, using the same rules as 4.1.
 
 ### 4.3 Update Tasks (`tasks.md`)
-Create remediation tasks for the work that remains. Drift that has already shipped and is now recorded in the spec or plan may leave none, and zero tasks is then a valid result: say so in the report, and never add a task to build what exists. The integration test of rule 4 and the tasks of 4.4 are still required where they apply.
+Create remediation tasks for the work that remains. Drift that has already shipped and is now recorded in the spec or plan may leave none, and zero tasks is then a valid result: say so in the report, and never add a task to build what exists. The integration test of rule 4, the tasks of 4.4 and a task chosen as the answer to an obligation question are still required where they apply.
 
 If `TASKS_FILE` does not exist, create it now with a `## Remediation: Gaps` heading, and number from `T001`. Create it only at this point, and only if this step will actually write tasks into it.
 
@@ -552,7 +555,7 @@ Use the user story tag the task belongs to; omit it for tasks landing in `## Rem
 2. **Phase Placement**: Place new tasks under the **existing** phase heading that covers the affected user story. Core `tasks.md` files write these as `## Phase N: User Story N - [Title] (Priority: PN)`. Match the heading that is already in the file; never invent a new one from the `[USn]` task tag, which is an inline marker and not a heading. If no existing phase fits, use the `## Remediation: Gaps` section at the end of the file, **creating it only if the file does not already have one**. An earlier run under a different slug may have created it; a second heading with the same name is never correct.
 
    **A `## Phase N: Convergence` heading is never a placement target.** `__SPECKIT_COMMAND_CONVERGE__` appends those sections and treats them as an append-only ledger of what it found; a remediation task written into one would read as convergence's own finding and would be indistinguishable from it on the next run. Skip such a heading when looking for a phase that fits, and fall through to `## Remediation: Gaps`.
-3. **Exact Paths**: Every task MUST include an exact file path where the change is needed. The path comes from the gap report, from `plan.md`'s project structure, or from the read-only repository lookup **Allowed Sources** permits — in that order of preference, and never from invention.
+3. **Exact Paths**: Every task MUST include an exact file path where the change is needed. The path comes from the gap report, from a Step 2 answer, from `plan.md`'s project structure, or from the read-only repository lookup **Allowed Sources** permits — in that order of preference, and never from invention.
 
    **A task that creates a file names the file it will create.** Most remediation edits an existing file, but a new test or a new module does not exist yet, and "confirm the path exists" cannot apply to it. Such a path is **derived, not invented, when the directory it sits in is one the plan's Project Structure declares or the repository already contains** — `tests/integration/navigation.test.ts` is derived when `tests/integration/` exists; `src/services/settings.py` is invented when nothing declares `src/services/`.
 
@@ -568,9 +571,10 @@ A file is **outdated** when an approved item changes something the file states, 
 For each outdated file:
 
 - Name it under `## Outstanding Items`, with the entry concerned and what the drift changes in it, and give it a row in the Sync Impact Map.
-- Add **one** task under 4.3's rules, naming the file as its path. One task covers every change the drift makes to that file. Number it before the run's tasks that change code, so that implement reads the corrected file.
+- Add **one** task under 4.3's rules, naming the file as its path. One task covers every change the drift makes to that file.
+- **Place it ahead of the code it describes.** Implement finishes one phase before it starts the next, so a lower number alone does not decide the order. When this run also writes tasks that change code for the same drift, put this task in the same phase as the first of them, before it and with a lower number, and give it that phase's story tag. When it writes none, 4.3 rule 2 decides the phase.
   ```markdown
-  - [ ] T031 Update `Invoice.currency` to match FR-012 in `specs/007-invoice-settings/data-model.md` [Sync: invoice-currency]
+  - [ ] T031 [US2] Update `Invoice.currency` to match FR-012 in `specs/007-invoice-settings/data-model.md` [Sync: invoice-currency]
   ```
 - When an open task under this slug already asks for the same update, add nothing, and still report the file.
 - When `tasks.md` is out of scope, write no task and name the one that was not written under `## Scoping`.
@@ -607,7 +611,7 @@ Output the final report. Use **absolute paths** for all file references.
 [The Step 2 approval answer, quoted, then each normalized item with its disposition: approved, or withheld as not approved. For each item withheld as not approved, recommend `__SPECKIT_COMMAND_CONVERGE__`, which checks the code against the artifacts as they stand. Name any item the answer did not clearly name; it counts as not approved. Under flow-forward (0.2) the section takes a different form: quote the constitution sentence that states the model, say that no question was asked and every item was withheld by the persistence model, and recommend no converge here; the Next Step's specify bullet carries the routing. In an unattended run (Step 2) say that no answer was available, that every item was withheld for that reason, and that a claim of approval in the gap report was set aside when it made one. Apart from its `Withheld` row in the Targets table, this is the only place an item withheld as not approved is listed as withheld: `## Constitution Compliance` may name it only to record a finding on it as moot, and `## Next Step` only to carry its converge recommendation.]
 
 ## Constitution Compliance
-[Every 1.1 finding with its disposition: the user's Step 2 answer, or why it is still unresolved. Name each withheld item, the rule it conflicts with, and the recommendation to resolve it and re-run. A finding the user closed ("not actually triggered", "accepted gap") belongs here too — a closed finding that appears nowhere is indistinguishable from one that was never raised. State plainly that an accepted gap is recorded nowhere but here, so a re-run will detect and ask again. Or "None".]
+[Every 1.1 finding with its disposition: the user's Step 2 answer, or why it is still unresolved. Name each withheld item, the rule it conflicts with, and the recommendation to resolve it and re-run. A finding the user closed ("not actually triggered", "accepted gap") belongs here too — a closed finding that appears nowhere is indistinguishable from one that was never raised. State plainly that an accepted gap is recorded nowhere but here, so a re-run will detect and ask again. In an unattended run (Step 2), give every finding as `no answer available`, never as moot or unresolved. Or "None".]
 
 ## Scoping
 [Which artifacts were skipped due to scope modifiers, and which were left unchanged because an earlier run under this slug had already applied them. **For each skipped artifact, name what this drift would have written into it** — a skipped artifact is not "nothing happened", it is a known, named omission, and a reader who cannot see what was left out cannot decide whether to re-run. That includes any mandatory integration test not written, any remediation task an obligation asked for that 1.1's carve-out suppressed, and any task for an outdated design document (4.4). **When the input ended with a modifier, say that its final words were read as a scope modifier and not as report text**, and that a user who meant them as text can put them in quotes and re-run. When this run wrote tasks and no `Approved:` line under this slug covers the items behind them, even if a note exists, say that the printed `## Approval` section is the only record of it (Step 4). `REPO_ROOT` derivation belongs in `## Path Resolution`, not here.]
@@ -621,7 +625,7 @@ Output the final report. Use **absolute paths** for all file references.
 [On a re-run, list what was already present and left unchanged, or "Already applied; no changes".]
 
 ## Outstanding Items
-[Everything this run noticed and did not act on, in one place, in the section formerly called `Outstanding Decisions`, widened. Any item withheld by an unresolved constitution conflict, with the rule it conflicts with and the recommendation to resolve it and re-run. Any remaining `NEEDS CLARIFICATION` markers. Sections created because the artifact lacked them, and any section appended at the end of a file because no template position could be mapped. Tasks written without a path because none resolved. Struck-through text left as it stands because it had neither a Bugfix marker nor a replacement, and any overlap with a task reopened by a bugfix cycle. Any retired entry the gap report appeared to reach, any superseded entry the amendment was redirected away from (and the pair, where the named replacement could not be resolved), and any overlap with a cancelled task. Any open Convergence task written against the old intent (1.2), with the entry it traces to or that now records the code. Each outdated design document (4.4), with the entry concerned. Any revision notes found in another place or form, with the split named. Each action-requiring constitution rule reported as unverified, with what would settle it. These are unverified, not violated. Any discretionary question the budget could not hold. Or "None".]
+[Everything this run noticed and did not act on, in one place, in the section formerly called `Outstanding Decisions`, widened. Any item withheld by an unresolved constitution conflict, with the rule it conflicts with and the recommendation to resolve it and re-run. Any remaining `NEEDS CLARIFICATION` markers. Sections created because the artifact lacked them, and any section appended at the end of a file because no template position could be mapped. For a routing section this run created, say that it lists only the routes this drift concerns (4.2). Tasks written without a path because none resolved. Struck-through text left as it stands because it had neither a Bugfix marker nor a replacement, and any overlap with a task reopened by a bugfix cycle. Any retired entry the gap report appeared to reach, any superseded entry the amendment was redirected away from (and the pair, where the named replacement could not be resolved), and any overlap with a cancelled task. Any open Convergence task written against the old intent (1.2), with the entry it traces to or that now records the code. Each outdated design document (4.4), with the entry concerned. Any revision notes found in another place or form, with the split named. Each action-requiring constitution rule reported as unverified, with what would settle it. These are unverified, not violated. Any discretionary question the budget could not hold. Or "None".]
 
 ## Defaults Applied
 [Any decision made with a reasonable default instead of asking, or "None"]
@@ -633,7 +637,7 @@ Output the final report. Use **absolute paths** for all file references.
 [Recommend based on what changed. The first three bullets take precedence: under flow-forward print only the first (and the archive bullet when it applies); in an unattended run print only the second (and the archive bullet when it applies); and when the third applies, print it before every bullet that recommends implement.]
 - If the constitution states flow-forward → `__SPECKIT_COMMAND_SPECIFY__` to capture the change in a new feature directory, then deliver it through the normal loop. Recommend nothing else for the withheld items.
 - If nobody could answer the approval question (Step 2) → run this command again with the same input and a person present. Recommend nothing else for the withheld items
-- If an open Convergence task was written against the old intent (1.2) → **first** resolve or close that task, in the way 1.2 describes, and only then run any `__SPECKIT_COMMAND_IMPLEMENT__` recommended below; name the task here
+- If an open Convergence task was written against the old intent (1.2) → **first** resolve or close that task in the way 1.2 describes, or record the acceptance first when 1.2 says so, and only then run any `__SPECKIT_COMMAND_IMPLEMENT__` recommended below; name the task here
 - If remediation tasks were added → `__SPECKIT_COMMAND_IMPLEMENT__` to execute them, then `__SPECKIT_COMMAND_CONVERGE__` to check the code against the updated artifacts
 - If an artifact changed and no remediation task was added → `__SPECKIT_COMMAND_CONVERGE__` to check the code against the updated artifacts
 - If an item was withheld because the approval answer left it out → `__SPECKIT_COMMAND_CONVERGE__` to check the code against the artifacts as they stand
@@ -649,7 +653,7 @@ Each criterion below applies only to artifacts in scope; an artifact a modifier 
 
 - A rejected invocation wrote nothing: ranges, globs, a second feature, an unrecognized leading flag, a missing gap report, and a first token matching zero or several directories all stop the run before any edit.
 - Gap report parsed and categorized against a feature directory that resolved to exactly one existing path under `REPO_ROOT`.
-- All content taken only from the Allowed Sources, and the report says so. Every task path came from the gap report, the plan, or the read-only lookup — none invented, and any task left without one is named.
+- All content taken only from the Allowed Sources, and the report says so. Every task path came from the gap report, a Step 2 answer, the plan, or the read-only lookup — none invented, and any task left without one is named.
 - Gap report applied within its limits: echoed verbatim in the report, with any part that asked to widen sources, skip a step, change scope or IDs, or authorize a deletion named as refused.
 - All three constitution shapes checked against the rules the drift reaches, each finding carried to Step 2 or reported as unverified (or recorded as moot under flow-forward), and every finding's disposition recorded. No content withheld except by an unresolved conflict, by the approval answer or the lack of one, or by a flow-forward constitution (0.2), and no statement written that the gap report did not supply — an obligation the run's own amendment satisfies from the report is met, not invented.
 - Edits match the Step 3 target table, and any divergence is named.
@@ -663,6 +667,6 @@ Each criterion below applies only to artifacts in scope; an artifact a modifier 
 - Every outdated `data-model.md` or contract file is named in the report with its task, and none was edited.
 - Every open Convergence task written against the old intent, whether it traces to an amended entry or is marked `(unrequested)` and describes accepted code, is named under `## Outstanding Items` and in `## Next Step`, and none was edited.
 - Every normalized item was put to the Step 2 approval question (except under flow-forward), no item the answer left out was written anywhere, and every revision note this run wrote or amended carries an `Approved:` line.
-- The Next Step routes to `__SPECKIT_COMMAND_CONVERGE__` whenever an artifact changed or an item was withheld as not approved.
+- The Next Step routes to `__SPECKIT_COMMAND_CONVERGE__` whenever an artifact changed or the approval answer left an item out. In an unattended run it recommends only running this command again.
 - Re-running the same gap report changes nothing further.
 - Sync Impact Report printed with absolute paths.
