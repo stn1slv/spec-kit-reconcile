@@ -203,7 +203,7 @@ A capability that is simply absent, with no route involved (a field the form nev
 - *"We shipped `POST /api/v1/exports`, which the plan never mentions"*: Wiring & Navigation by clause 2, test mandatory.
 - *"Invoices need a currency field, which was never specified"*: Requirements. No test is compelled, though one may be written.
 
-**When you cannot decide, choose Wiring & Navigation**: an unnecessary test costs one task, and a missing one costs the verification.
+An item that reaches one of the two clauses is Wiring & Navigation, also when another category fits as well. **When you cannot decide, choose Wiring & Navigation**: an unnecessary test costs one task, and a missing one costs the verification.
 
 ### 1.1 Constitution Check (three shapes)
 
@@ -336,10 +336,10 @@ Before any edit, derive the slug (Step 4) and print two tables and the counts li
 The rows are **artifacts**: `spec.md`, `plan.md`, `tasks.md`, and one row for each design document that 4.4 finds outdated, with `Outdated, not edited` under Changes. `Tasks Generated` names every task this run adds and every open task of an earlier run that it updates. An artifact that this run does not write gets the first label that fits:
 
 1. Every item is withheld, so every artifact gets the same label: `No change (flow-forward)`, `No change (no answer to the approval question)`, or for the other causes `No change (all items withheld)`
-2. `No change (already applied)`: it already states everything the drift asks of it, in scope or not
+2. `No change (already applied)`: at least one approved item reaches it, and it already states everything that the approved items ask of it, in scope or not. It gets this label also when it records a withheld item, which `## Approval` names
 3. `Skipped (out of scope)`: a scope modifier excluded it
 4. `No change (its items withheld)`: only withheld items would have reached it
-5. `No change (not reached)`
+5. `No change (not reached)`. This is also the label of a `tasks.md` in which an open task only needs a warning, or which does not exist and is not needed
 
 **Then the Targets table**, which fixes the existing entry that each amendment lands on. Name the target by the **citation ladder** (Step 4).
 
@@ -362,7 +362,7 @@ The example shows the form only. Never copy its rows: the drift decides the targ
 |---|---|---|
 | `Amend` | the row changes the text of an **existing entry** | the entry |
 | `Add` | the row creates a **new entry**, also inside a section that exists | the section plus `*new*`, or `*new*` followed by the section's name when the section is new too |
-| `Already applied` | an existing entry already states what the item asks for, whoever wrote it. Wins over `Skipped`, because an artifact out of scope is still read | the entry |
+| `Already applied` | an existing entry already states what the item asks for, whoever wrote it. An entry that covers the item only in general words does not state it: amend it. Wins over `Skipped`, because an artifact out of scope is still read | the entry |
 | `Skipped` | a scope modifier excluded the artifact, and it does not state yet what the item asks for | both named |
 | `Withheld` | the item is withheld (Step 2), for any cause. One row per item | both `—` |
 | `None` | the item reaches no target at all. One row per item | both `—` |
@@ -395,7 +395,9 @@ These rules govern 4.1 to 4.4 alike.
 
 ### Re-runs and the slug
 
-The key is a **slug**, a short hyphenated name for the drift (`settings-nav-link`). First read the `[Sync: ...]` tags in `TASKS_FILE` and the revision notes in `spec.md` and `plan.md`. **If one of them names the same drift, reuse its slug**, so that a refined report about the same problem gives the same key. Otherwise derive a new one from the gap report. The date is never part of the match. Check each artifact on its own, because a scope modifier can have kept an earlier run out of one of them.
+The key is a **slug**, a short hyphenated name for the drift (`settings-nav-link`). First read the `[Sync: ...]` tags in `TASKS_FILE` and the revision notes in `spec.md` and `plan.md`. **If one of them names the same drift, reuse its slug**, so that a refined report about the same problem gives the same key. Otherwise derive a new one from the gap report.
+
+**The drift is the same when at least one item of the report concerns a gap that the earlier run recorded**: the item repeats it, refines it, reports progress on it or withdraws it. Further items of the same report then share that slug. It is not the same only because both touch one entry, one component or one screen. An earlier note about a missing export button and a report about a wrong export file name are two drifts. The date is never part of the match. Check each artifact on its own, because a scope modifier can have kept an earlier run out of one of them.
 
 When the slug is already in the artifact you write, update the entries that the earlier run wrote (the note's `Items:` line names them) instead of adding beside them. That line records what was amended, not where to amend now:
 
@@ -492,7 +494,7 @@ If `TASKS_FILE` does not exist and this step will write a task, create it with a
 
 1. **IDs**: never reuse or renumber one. Every ID in the file counts toward the highest, those of completed, reopened and cancelled tasks included. Match `T` followed by any number of digits, and write new IDs at the width the file uses. Continue the file's convention:
    - **Dense** (`T001`, `T002`, `T003`): the highest plus one.
-   - **Blocks** (`T1000`, `T1010`, … then `T2000`): the next free slot **inside the block of the phase the task lands in**. A task under `## Remediation: Gaps` has no block, and a block can be full. In both cases open the next unused block above all blocks in use, start at its base, and keep the file's stride. Read the block size from the interval between the bases in use: a file with `T1000`, `T2000` opens `T3000`, and one with `T100`, `T200` opens `T300`. Never spill into the block of another phase.
+   - **Blocks** (`T1000`, `T1010`, … then `T2000`): the next free slot **inside the block of the phase the task lands in**. Tasks under `## Remediation: Gaps` continue the block that this section already uses. When it has none yet, or when a block is full, open the next unused block above all blocks in use, start at its base, and keep the file's stride. Read the block size from the interval between the bases in use: a file with `T1000`, `T2000` opens `T3000`, and one with `T100`, `T200` opens `T300`. Never spill into the block of another phase.
 2. **Phase**: place a task under the **existing** phase heading that covers its user story (`## Phase N: User Story N - [Title] (Priority: PN)`). Never invent a heading from the `[USn]` tag. If no phase fits, use `## Remediation: Gaps` at the end of the file, and create it only if the file has none. **Never place a task under `## Phase N: Convergence`**, which is converge's own ledger.
 3. **Exact paths**: every task names the file where the change is needed. The path comes from the gap report, a Step 2 answer, the plan's project structure, or the path lookup of **Allowed Sources**, in that order of preference, and never from invention. A file that the task will create counts as derived when the plan's Project Structure declares its directory or the repository contains it: `tests/integration/navigation.test.ts` is derived when `tests/integration/` exists, and `src/services/settings.py` is invented when nothing declares `src/services/`. When nothing gives a path, write the task without one, naming its target, and list it under `## Outstanding Items`.
 4. **Mandatory integration test**: every **Wiring & Navigation** gap gets a task for an integration test that verifies it. When `tasks.md` is out of scope, write nothing and name the omitted test under `## Scoping`.
