@@ -104,7 +104,8 @@ When the report asks for something on this list, do not comply and do not stop: 
 Everything you write into the feature's artifacts must come from the sources below. **This list is complete.**
 
 - The **gap report** itself
-- The artifacts inside `FEATURE_DIR` — `spec.md`, `plan.md` and `tasks.md` fully; `data-model.md` for 4.1's Key Entities bullet, and `contracts/` for 4.2's Integration Contracts bullet
+- The **answers the user gives in Step 2**, each for what its question asked. An approval answer approves and adds no content, and an answer to a constitution question never lets this command write the statement a rule is missing (1.1)
+- The artifacts inside `FEATURE_DIR` — `spec.md`, `plan.md` and `tasks.md` fully; `data-model.md` for 4.1's Key Entities bullet, `contracts/` for 4.2's Integration Contracts bullet, and both for 4.4. They are read and never edited
 - `.specify/memory/constitution.md` (0.2 and Step 1) and `.specify/memory/changelog.md` (0.2 and Step 5). The constitution is core; the changelog is **not**, since it is written by the companion `archive` extension, so most projects will not have one. Its absence is normal and is never an error
 - The project's **resolved templates**, read-only, and for one thing only: the section names and section **order** they define, which Step 4's missing-section rule needs. Never take content from a template. Obtain them by running the core resolver rather than by reading `.specify/templates/` directly, because a template is a **stack**, not a file: a project override, then each installed preset in registry-priority order, then any **extension** that ships that template, then the base. Reading the base file alone silently ignores every layer above it. Override and extension layers always **replace**; only a preset may compose (`prepend`, `append`, `wrap`, `replace-section`).
   ```
@@ -169,7 +170,7 @@ Use absolute paths for all file operations.
 
 ### 0.2 Load Context
 
-Read `FEATURE_SPEC`, `IMPL_PLAN`, and `TASKS_FILE` (the last one if it exists). **Read regardless of scope**: a modifier says what may be written, never what may be read.
+Read `FEATURE_SPEC`, `IMPL_PLAN`, and `TASKS_FILE` (the last one if it exists), and `data-model.md` and the files in `contracts/` where the feature has them. **Read regardless of scope**: a modifier says what may be written, never what may be read.
 
 Also read `.specify/memory/changelog.md` if it exists, and note whether this feature already has an entry in the Merged Features Log, and the date it was archived. Step 5 uses both.
 
@@ -228,9 +229,11 @@ Classify only; Step 4 owns which artifact each category is written to.
 **Two things put a drift in this category, and either one is enough.**
 
 1. **Something that exists cannot be reached.** The capability is present in the shipped code and a user cannot get to it: no route, no link, a screen or control that never renders, a control rendered but wired to nothing.
-2. **A routing surface ships and the plan that lists routing surfaces omits it.** A route, endpoint or navigation entry that ships and that `plan.md` leaves out of the section where it records such things is unverified routing, which is the thing this category exists to force a test for. It does not matter that a user can reach it today; nothing records that it should stay reachable.
+2. **A routing surface ships and the artifacts omit it.** A route, endpoint or navigation entry that ships while `plan.md` does not declare it is unverified routing, which is the thing this category exists to force a test for. It does not matter that a user can reach it today; nothing records that it should stay reachable.
 
-   **Clause 2 needs a plan that declares routes at all.** It compares a shipped surface against the plan section that holds routing surfaces, whatever the project calls it. A plan carrying no such section declares no route anywhere, so its silence says nothing about this drift in particular, and 4.2 is explicit that a plan without one is the ordinary case rather than a deficient one. On such a plan clause 2 cannot fire: classify by clause 1 and by what the drift is, so a header or payload change to an endpoint that already ships stays **Contracts**. Where the drift is itself what first gives the plan a routing surface to record, 4.2 creates the section under the missing-section rule, and clause 2 governs every later run against that plan.
+   **Clause 2 is about the surface itself, never about what it carries.** A header or payload change to an endpoint that already ships stays **Contracts**, whatever the plan lists, and a report that only mentions a route while describing something else does not reach this clause.
+
+   **A plan with no routing section is the ordinary case, and clause 2 applies to it too**: the plan declares no route, so a shipped route that the report names as new or undeclared is undeclared, and 4.2 creates the section for it. One exception: on such a plan, a route that the feature's `contracts/` already lists is declared there, and clause 2 does not fire for it.
 
 It is **not** Wiring & Navigation when the capability is simply absent and no routing surface is involved: a field the form never had, a rule never implemented, a message never written. Those are Requirements, Behavior or Logic/UX, because there is nothing to reach and nothing routing to verify.
 
@@ -307,13 +310,19 @@ This command is not the only writer of these three files. A bugfix extension pat
 - An entry marked **`SUPERSEDED by [ID]`** is not the target; the entry that `[ID]` names is. Resolve it by the citation ladder and amend that one, then **name the superseded entry under `## Outstanding Items`**, as the retirement bullet above requires for its own marker: the report appeared to reach that entry and the amendment went elsewhere, which the author needs to see. When `[ID]` resolves to nothing, amend neither, and name the pair there instead; guessing which entry inherited the meaning is exactly the judgment a superseded marker exists to remove.
 - A task marked **`CANCELLED`** is neither completed work nor available work. Do not edit it and do not repurpose it. It **still counts** when finding the highest `T###`, because a cancelled ID is retired, never reused. Append the remediation task and name the overlap under `## Outstanding Items`.
 
-**Open Convergence tasks.** `__SPECKIT_COMMAND_CONVERGE__` appends tasks under `## Phase N: Convergence` that trace to an entry, such as `per FR-007 (contradicts)`. A task is **open** when its checkbox is unchecked and it is not marked `CANCELLED`. When an open Convergence task traces to an entry that this run amends, or that the revision note under this run's slug already names on its `Items:` line (an earlier run amended it, and a re-run that writes nothing must still warn), that task was written against the old intent, and `__SPECKIT_COMMAND_IMPLEMENT__` would carry it out. Never edit it, never close it and never repurpose it: the Convergence phase is converge's ledger. Name each such task under `## Outstanding Items` with the entry it traces to, and say in `## Next Step` that the team should resolve or close it before running implement.
+**Open Convergence tasks.** `__SPECKIT_COMMAND_CONVERGE__` appends tasks under `## Phase N: Convergence` that trace to an entry, such as `per FR-007 (contradicts)`. A task is **open** when its checkbox is unchecked and it is not marked `CANCELLED`. When an open Convergence task traces to an entry that this run amends, or that the revision note under this run's slug already names on its `Items:` line (an earlier run amended it, and a re-run that writes nothing must still warn), that task was written against the old intent, and `__SPECKIT_COMMAND_IMPLEMENT__` would carry it out.
+
+**A task marked `(unrequested)` needs a second test**, because it describes code that no entry called for. Its `per` names a general place, or an entry this run does not touch, and the new entry this run adds did not exist when the task was written. So match it by **subject**: an open Convergence task marked `(unrequested)` was written against the old intent when the code it describes is what an approved item of this run records, or what an entry on the `Items:` line of this slug's revision note records. Such a task asks to justify or remove code that the team has now accepted, and implement could remove it. An item that was not approved leaves the task valid, so do not name it as outdated.
+
+Never edit such a task, of either kind, never close it and never repurpose it: the Convergence phase is converge's ledger. Name each one under `## Outstanding Items` with the entry it traces to, or the entry that now records the code, and say in `## Next Step` that the team should resolve or close it before running implement. Say how to close it: mark it `[X]` and add the reason to its line, for example `(closed: accepted, see FR-015)`. The reason matters, because converge reads every task as intent whatever its checkbox shows.
+
+**Advise closing it only when an entry on disk records the code.** When a scope modifier kept that entry out of this run and no earlier run wrote it, the task is still named and still comes first in the Next Step, because implement could remove accepted code. The advice is then to run this command again with the spec in scope, and to close the task after that. Say that the entry does not exist yet, and never cite an ID that no artifact contains.
 
 ---
 
 ## Step 2: Clarify (At Most Once; Max 5 Questions)
 
-If the gap report is ambiguous (e.g., "the button doesn't work" without saying which button), ask targeted questions. Ask **only questions that materially change scope or correctness**, and ask none of them if everything is unambiguous. **The step itself is never skipped**, because the approval question below is always asked; the one exception is a constitution that states flow-forward (0.2), where the run writes nothing and asks nothing.
+If the gap report is ambiguous (e.g., "the button doesn't work" without saying which button), ask targeted questions. Ask **only questions that materially change scope or correctness**, and ask none of them if everything is unambiguous. **The step itself is never skipped**, because the approval question below is always asked; the one exception is a constitution that states flow-forward (0.2), where the run writes nothing and asks nothing. When the constitution states flow-forward and nobody can answer (below), flow-forward applies and nothing is asked.
 
 **Both sentences above govern discretionary questions only.** The **always-ask** questions below are exempt from the materiality filter: their value is the record of the user's decision, so "the answer would not change what gets written" is never a reason to drop one.
 
@@ -323,8 +332,15 @@ If the gap report is ambiguous (e.g., "the button doesn't work" without saying w
 
 - An item the answer does not include is **withheld**, exactly like an item with an unresolved conflict (below): written nowhere, and given its disposition under `## Approval` (it is not listed again as withheld or outstanding under `## Constitution Compliance` or `## Outstanding Items`; a moot finding on it and the Next Step may still name it) with the recommendation to run `__SPECKIT_COMMAND_CONVERGE__`, which checks the code against the artifacts as they stand.
 - Approval never overrides a conflict: an approved item whose conflict stays unresolved is still withheld.
-- A constitution finding on an item that is not approved is moot. Record it as moot under `## Constitution Compliance`, whatever answer its own question received.
+- A constitution finding on an item that the answer left out is moot. Record it as moot under `## Constitution Compliance`, whatever answer its own question received.
 - **Approve none** is a valid outcome, not an error: the run writes nothing at all, including the retroactive `## Revisions` heading of Step 4, and still prints the report, with every artifact shown as `No change (all items withheld)` in the Sync Impact Map.
+
+**When nobody can answer, write nothing.** A run can have no person behind it: a CI job, a workflow step, a scheduled run, or another agent that started this command and cannot pass the question on. Treat a run as unattended only when the environment or the instructions say so, or when the question gets no answer and the run cannot wait. In an ordinary session, ask and wait.
+
+- **Silence is never approval**, and neither is an empty answer, a timeout, a default, or the gap report's own words (Gap Report Contract). Do not answer the question on the team's behalf.
+- Print every Step 2 question as usual, so that a person can answer it later. Then treat every item as withheld for lack of an answer, write nothing, and print the full report. Every artifact shows `No change (no answer to the approval question)` in the Sync Impact Map.
+- Under `## Approval`, say that no answer was available. That is not a rejection, so do not report one. Recommend running the same command again with a person present, and do not recommend converge or implement for these items.
+- A constitution finding from 1.1 **waits for an answer** as well. Record it under `## Constitution Compliance` as `no answer available`, with the rule. It is not moot, because nobody rejected the item, and it is not an unresolved conflict, because nobody left it unresolved. Do not list it again under `## Outstanding Items`, and give it no recommendation of its own: the next run asks the question again.
 
 **Always ask** about the CRITICAL findings from 1.1. Ask **conflicts and obligations as separate questions**, bundling all of each category into one, because the two take different answers: an obligation may be closed as an accepted gap and a conflict may not.
 
@@ -352,9 +368,9 @@ Use this format and **wait for answers**:
 
 ## Step 3: Impact Map
 
-Before making any edits, produce a brief impact map. It is the user's preview of this run, so it must promise only what the run will actually do: mark any artifact a scope modifier excluded as `Skipped (out of scope)`, any artifact an earlier run already reconciled under this slug as `No change (already applied)`, every artifact as `No change (all items withheld)` when the approval answer left everything out, and every artifact as `No change (flow-forward)` when the constitution states flow-forward (0.2). Derive the slug per Step 4 before producing this map.
+Before making any edits, produce a brief impact map. It is the user's preview of this run, so it must promise only what the run will actually do: mark any artifact a scope modifier excluded as `Skipped (out of scope)`, any artifact an earlier run already reconciled under this slug as `No change (already applied)`, any other artifact in scope that the drift does not reach as `No change (not reached)`, every artifact as `No change (all items withheld)` when the approval answer left everything out, every artifact as `No change (no answer to the approval question)` in an unattended run (Step 2), and every artifact as `No change (flow-forward)` when the constitution states flow-forward (0.2). Add one row for each design document that 4.4 finds outdated, with `Outdated, not edited` under Changes. Derive the slug per Step 4 before producing this map.
 
-This table's rows are **artifacts**. An item withheld by an unresolved conflict, by the Step 2 approval answer, or by a flow-forward constitution (0.2) is not an artifact and has no row here; it is recorded in the Targets table below, whose shape that section defines.
+This table's rows are **artifacts**. An item withheld by an unresolved conflict, by the Step 2 approval answer or the lack of one, or by a flow-forward constitution (0.2) is not an artifact and has no row here; it is recorded in the Targets table below, whose shape that section defines.
 
 ```markdown
 ### Sync Impact Map
@@ -374,33 +390,33 @@ This table's rows are **artifacts**. An item withheld by an unresolved conflict,
 | Action | When | Artifact / Target cells |
 |---|---|---|
 | `Amend` | the row changes the text of an **existing entry** | entry named, by the citation ladder |
-| `Add` | the row creates a **new entry** | artifact named; target is the section it lands in plus `*new*`, or `*new*` alone when the section is itself new |
+| `Add` | the row creates a **new entry** | artifact named; target is the section it lands in plus `*new*`, or `*new*` followed by the section's name when the section is itself new |
 | `Skipped` | a scope modifier excluded the artifact this target sits in | both named, so `## Scoping` can say what was left out |
-| `Withheld` | an unresolved 1.1 conflict withheld the item, the Step 2 approval answer left it out, or the constitution states flow-forward (0.2) | both `—` |
+| `Withheld` | an unresolved 1.1 conflict withheld the item, the Step 2 approval answer left it out or nobody could answer, or the constitution states flow-forward (0.2) | both `—` |
 | `None` | the item reaches no target at all | both `—` |
 
 **`Add` and `Amend` are separated by the entry, not by the section.** A new bullet, requirement or route inside a section that already exists is still a **new entry**, so it is `Add`; the section being old changes nothing. `Amend` is only for a row that rewrites an entry the citation ladder can already name. This is the distinction the counts turn on, and reading "the section exists, so it is an amendment" is what makes two runs publish different numbers for identical edits.
 
-Two items take **exactly one row regardless of how much they would have touched**, because nothing about them is being previewed: an item **withheld** by a conflict, by the approval answer or by a flow-forward constitution, and an item that reaches **no target at all**.
+Two items take **exactly one row regardless of how much they would have touched**, because nothing about them is being previewed: an item **withheld** by a conflict, by the approval answer or the lack of one, or by a flow-forward constitution, and an item that reaches **no target at all**.
 
-**`tasks.md` takes no rows here.** This table previews which existing entry an amendment lands on; a remediation task is always new and has no entry to preview, and the Sync Impact Map above already names every task this run will generate. An item whose only output is a task therefore has no row, and is **not** counted as reaching no target, since it reached one, just not one this table previews. When that happens, say so on a **second line directly below the counts line**, beginning `note:`. That line is the only free text permitted there, and the counts line itself always keeps its fixed shape.
+**`tasks.md` takes no rows here, and neither does a design document that 4.4 reports**, because this run edits none of them. This table previews which existing entry an amendment lands on; a remediation task is always new and has no entry to preview, and the Sync Impact Map above already names every task this run will generate. An item whose only output is a task therefore has no row, and is **not** counted as reaching no target, since it reached one, just not one this table previews. When that happens, say so on a **second line directly below the counts line**, beginning `note:`. That line is the only free text permitted there, and the counts line itself always keeps its fixed shape.
 
 ```markdown
 ### Targets
 | # | Item (from the gap report) | Category | Artifact | Target | Action |
 |---|---------------------------|----------|----------|--------|--------|
-| 1 | Export runs but nothing links to it | Wiring & Navigation | `plan.md` | Project Structure → *new* | Add |
-| 2 | Export runs but nothing links to it | Wiring & Navigation | `plan.md` | Technical Context → "Target Platform" | Amend |
-| 3 | Export runs but nothing links to it | Wiring & Navigation | `spec.md` | FR-014 | Amend |
-| 4 | Locale header now required | Contracts | `spec.md` | Functional Requirements → *new* | Add |
-| 5 | Locale header now required | Contracts | `plan.md` | Technical Context → "Primary Dependencies" | Amend |
+| 1 | Invoice page shipped, nothing links to it | Wiring & Navigation | `plan.md` | *new* (`Routing & Navigation`) | Add |
+| 2 | Invoice page shipped, nothing links to it | Wiring & Navigation | `spec.md` | FR-014 | Amend |
+| 3 | Search moved to its own index | Behavior | `plan.md` | Technical Context → "Storage" | Amend |
+| 4 | Search moved to its own index | Behavior | `plan.md` | Project Structure → *new* | Add |
+| 5 | Amounts are rounded per line | Requirements | `spec.md` | Functional Requirements → *new* | Add |
 ```
 
-Rows 1 and 2 are the same item in the same artifact, landing on two different entries. That is the ordinary case — a new endpoint usually touches routing, contracts and testing together — and it is why the unit is the target rather than the artifact.
+Rows 3 and 4 are the same item in the same artifact, landing on two different entries. That is the ordinary case, and it is why the unit is the target rather than the artifact.
 
-Row 1 is the case the rule above decides: the plan's `Project Structure` section exists but has no entry for this path, so the row **creates** an entry and is `Add`, with the section named beside `*new*`. Row 2 is the contrast: the `Target Platform` entry already exists and its text changes, so it is `Amend`. Row 4 is `Add` in a section that also already exists, which is why its target cell names that section too. **Every `Add` row names its section unless the section is itself new**; there is no bare-`*new*` form for an entry landing in a section that exists.
+Row 4 is the case the rule above decides: the plan's `Project Structure` section exists but has no entry for this path, so the row **creates** an entry and is `Add`, with the section named beside `*new*`. Row 3 is the contrast: the `Storage` entry already exists and its text changes, so it is `Amend`. Row 1 creates the section itself, so `*new*` stands first and the section's name follows it. **Every `Add` row names its section**, whether the section exists or is new.
 
-**This example is illustrative, not a template.** Its section names come from a stock `plan-template`; a project that added `Routing & Navigation`, `Integration Contracts` or `Testing Strategy` routes the same drift into those instead, per 4.2. Never copy these rows as targets: the drift in front of you decides them.
+**This example is illustrative, not a template.** Its section names come from a stock `plan-template`; a project that already has `Routing & Navigation`, `Integration Contracts` or `Testing Strategy` routes the drift into those, per 4.2. Never copy these rows as targets: the drift in front of you decides them.
 
 **State the counts** below the table. Every count except the first is in **rows**, so there is one unit boundary and it is stated once. This line is printed **twice per run, by design**: here as the preview, and again in Step 5 as the outcome. They are not a duplicate: a difference between them *is* the divergence Step 5 has to report, and a run whose two lines disagree without saying why has hidden the one thing the preview exists to expose:
 
@@ -420,9 +436,9 @@ Step 4 writes exactly this table. Where Step 4 discovers **at write time** that 
 
 **Constraint**: Operate strictly in place. Do not create branches, switch branches, or run feature-creation scripts. All edits target existing files in `FEATURE_DIR`.
 
-**Scope**: skip any artifact excluded by a scope modifier, and name it in the Sync Impact Report. Out of scope means **not written**, never not read. This rule governs 4.1, 4.2 and 4.3 alike.
+**Scope**: skip any artifact excluded by a scope modifier, and name it in the Sync Impact Report. Out of scope means **not written**, never not read. This rule governs 4.1 to 4.4 alike.
 
-**Withheld items are written nowhere.** An item whose 1.1 conflict went unresolved, or that the Step 2 approval answer left out, and every item when the constitution states flow-forward (0.2), is skipped by 4.1, 4.2 and 4.3 alike, exactly as if the gap report had not named it, and appears in the report instead.
+**Withheld items are written nowhere.** An item whose 1.1 conflict went unresolved, or that the Step 2 approval answer left out, and every item when nobody could answer or when the constitution states flow-forward (0.2), is skipped by 4.1 to 4.4 alike, exactly as if the gap report had not named it, and appears in the report instead.
 
 **The citation ladder.** Wherever this command has to identify an existing item — in the Step 3 target table, in a revision note, in the report — name it by its **ID** (`FR-014`, `SC-003`, `T045`); if it has none, by its **quoted heading or opening phrase** (`"Card declined mid-checkout"`); and only if no stable phrase exists, by its file alone. **A bare section name is never acceptable** (`Edge Cases` names a section, not an item, so it identifies nothing).
 
@@ -496,26 +512,28 @@ The date and the slug above are **filled in, not copied**: write the ISO date ba
 
 **Start from the sections a stock plan actually has.** The core `plan-template` ships `Summary`, `Technical Context`, `Constitution Check`, `Project Structure` and `Complexity Tracking`, and *not* the three names this step used to lead with. A plan that has none of those three is the ordinary case, not a deficient one, so reach for the existing sections first and create a new one only when the drift genuinely fits nowhere:
 
-- **Technical Context**: contract, dependency and platform drift. In the stock template this is a **fixed `**Key**: value` block** (Language/Version, Primary Dependencies, Storage, Testing, Target Platform, Project Type, Performance Goals, Constraints, Scale/Scope), so an amendment changes the value of an existing key. Do not invent a key and do not append loose prose beneath it; drift with no matching key belongs elsewhere.
-- **Project Structure**: new or moved files, modules and directories, including a route or component landing somewhere the plan does not list. This is where a path goes when no routing section exists.
+- **Technical Context**: dependency, storage and platform drift. In the stock template this is a **fixed `**Key**: value` block** (Language/Version, Primary Dependencies, Storage, Testing, Target Platform, Project Type, Performance Goals, Constraints, Scale/Scope), so an amendment changes the value of an existing key. Do not invent a key and do not append loose prose beneath it; drift with no matching key belongs elsewhere.
+- **Project Structure**: new or moved files, modules and directories, including a component landing somewhere the plan does not list. It holds file paths, never a route's URL.
 - **Summary**: a change in approach the rest of the plan now reads against.
 - **Complexity Tracking**: **gated**, since the template says to fill it only where the Constitution Check has violations that must be justified, and it is a violation table with fixed columns. A deviation belongs here only when it is a constitution deviation and can be written as a row. An ordinary implementation choice does not qualify.
 - **Constitution Check**: only where a MUST rule requires the feature to *record* something and this is where the feature records it (see 1.1). Never to restate a verdict.
 
 **Sections many projects add**, and which take the drift naturally when present, but which are created only under the missing-section rule, never assumed:
 
-- **Routing & Navigation**: missing routes, endpoints, or UI wiring details.
+- **Routing & Navigation**: missing routes, endpoints, or UI wiring details. **This one is created when the drift concerns a route**: see below.
 - **Integration Contracts**: API schemas, request/response headers, or payloads.
 - **Testing Strategy**: coverage for the newly identified gaps.
 
-Where one of these is absent and the drift reaches it, prefer the stock section that plays the same role (a route belongs in `Project Structure` on a plan that has no routing section), and create a new section only when no existing one does. Creating three headings on a stock plan because this list names them is the failure this paragraph exists to prevent.
+**A plan with no routing section gets one when the drift concerns a route**: an endpoint, a screen's route or a navigation entry that shipped, is missing, moved or was removed. No stock section holds a URL, and a route placed in `Project Structure` is hard to find again. Create `## Routing & Navigation` by the missing-section rule. The stock `plan-template` does not define it, so it goes to the end of the file, above the revision notes when the file has any there. Write **only the routes the drift concerns**, never the routes that already existed, and say in the report that the section does not list them. A header, a payload or a file that moved does not concern a route and creates no routing section.
+
+**The other two are created only when nothing else plays their role.** A header or payload change belongs to `contracts/` when the feature has that directory, and 4.4 reports it. Test coverage is stated by the tasks of 4.3. Creating three headings on a stock plan because this list names them is the failure this paragraph exists to prevent.
 
 **Writing a routing entry whose path the report never named.** 1.1's reading rule says a gap report never supplies a path, so a drift can reach a routing section while naming no URL. Write the entry anyway, describing the surface in the report's own terms, and mark the path position with `[NEEDS CLARIFICATION: path not stated in the gap report]`. That is the same marker the rest of this command uses for a value it may not invent, it counts against the three-marker budget, and it leaves the author one thing to fill in. Do **not** invent a plausible path such as `/settings`, and do not silently omit the entry: the first writes a route nobody declared, and the second loses the drift.
 
 - **Revision Note**: Add or amend a revision note if any section was modified, using the same rules as 4.1.
 
 ### 4.3 Update Tasks (`tasks.md`)
-Create remediation tasks to close the drift.
+Create remediation tasks for the work that remains. Drift that has already shipped and is now recorded in the spec or plan may leave none, and zero tasks is then a valid result: say so in the report, and never add a task to build what exists. The integration test of rule 4, the tasks of 4.4 and a task chosen as the answer to an obligation question are still required where they apply.
 
 If `TASKS_FILE` does not exist, create it now with a `## Remediation: Gaps` heading, and number from `T001`. Create it only at this point, and only if this step will actually write tasks into it.
 
@@ -537,12 +555,31 @@ Use the user story tag the task belongs to; omit it for tasks landing in `## Rem
 2. **Phase Placement**: Place new tasks under the **existing** phase heading that covers the affected user story. Core `tasks.md` files write these as `## Phase N: User Story N - [Title] (Priority: PN)`. Match the heading that is already in the file; never invent a new one from the `[USn]` task tag, which is an inline marker and not a heading. If no existing phase fits, use the `## Remediation: Gaps` section at the end of the file, **creating it only if the file does not already have one**. An earlier run under a different slug may have created it; a second heading with the same name is never correct.
 
    **A `## Phase N: Convergence` heading is never a placement target.** `__SPECKIT_COMMAND_CONVERGE__` appends those sections and treats them as an append-only ledger of what it found; a remediation task written into one would read as convergence's own finding and would be indistinguishable from it on the next run. Skip such a heading when looking for a phase that fits, and fall through to `## Remediation: Gaps`.
-3. **Exact Paths**: Every task MUST include an exact file path where the change is needed. The path comes from the gap report, from `plan.md`'s project structure, or from the read-only repository lookup **Allowed Sources** permits — in that order of preference, and never from invention.
+3. **Exact Paths**: Every task MUST include an exact file path where the change is needed. The path comes from the gap report, from a Step 2 answer, from `plan.md`'s project structure, or from the read-only repository lookup **Allowed Sources** permits — in that order of preference, and never from invention.
 
    **A task that creates a file names the file it will create.** Most remediation edits an existing file, but a new test or a new module does not exist yet, and "confirm the path exists" cannot apply to it. Such a path is **derived, not invented, when the directory it sits in is one the plan's Project Structure declares or the repository already contains** — `tests/integration/navigation.test.ts` is derived when `tests/integration/` exists; `src/services/settings.py` is invented when nothing declares `src/services/`.
 
    When neither an existing file nor a declared directory gives a path, write the task naming its target without one and list it under `## Outstanding Items`.
 4. **Mandatory Integration Test**: If you identified a **Wiring & Navigation** gap, you MUST add a task for an Integration Test to verify it — unless `tasks.md` is out of scope, in which case write nothing and name the omitted test under `## Scoping`.
+
+### 4.4 Report outdated design documents (`data-model.md`, `contracts/`)
+
+Spec Kit's plan step writes these files beside `plan.md`, and `__SPECKIT_COMMAND_IMPLEMENT__` reads them for entities and API specifications. One that still states the old shape can bring the old behaviour back into the code. **This command never edits them.** It reports them and adds a task.
+
+A file is **outdated** when an approved item changes something the file states, or adds something of the kind it lists: a field, a type, a constraint or an enum value in `data-model.md`; an endpoint, a parameter, a header or a payload in `contracts/`. Compare only what the drift concerns. This is not an audit of the file, and a detail the gap report does not give is neither a difference nor something to invent. Judge the file as it stands now: one that already states the new shape is not outdated. A feature without these files has nothing to report.
+
+For each outdated file:
+
+- Name it under `## Outstanding Items`, with the entry concerned and what the drift changes in it, and give it a row in the Sync Impact Map.
+- Add **one** task under 4.3's rules, naming the file as its path. One task covers every change the drift makes to that file.
+- **Place it ahead of the code it describes.** Implement finishes one phase before it starts the next, so a lower number alone does not decide the order. When this run also writes tasks that change code for the same drift, put this task in the same phase as the first of them, before it and with a lower number, and give it that phase's story tag. When it writes none, 4.3 rule 2 decides the phase.
+  ```markdown
+  - [ ] T031 [US2] Update `Invoice.currency` to match FR-012 in `specs/007-invoice-settings/data-model.md` [Sync: invoice-currency]
+  ```
+- When an open task under this slug already asks for the same update, add nothing, and still report the file.
+- When `tasks.md` is out of scope, write no task and name the one that was not written under `## Scoping`.
+
+A file that is outdated because of a withheld item is not reported: its item was not accepted, so the file still states the intent.
 
 ---
 
@@ -571,13 +608,13 @@ Output the final report. Use **absolute paths** for all file references.
 [`FEATURE_DIR` and how it was resolved. Note it when `{SCRIPT}` reported a different feature directory. When the script failed, name which 0.1 branch recovered `REPO_ROOT`: `SPECIFY_INIT_DIR`, or the walk-up from the argument. If `SPECIFY_INIT_DIR` was set but rejected for lacking `.specify/`, say that too. Otherwise "Resolved from argument".]
 
 ## Approval
-[The Step 2 approval answer, quoted, then each normalized item with its disposition: approved, or withheld as not approved. For each item withheld as not approved, recommend `__SPECKIT_COMMAND_CONVERGE__`, which checks the code against the artifacts as they stand. Name any item the answer did not clearly name; it counts as not approved. Under flow-forward (0.2) the section takes a different form: quote the constitution sentence that states the model, say that no question was asked and every item was withheld by the persistence model, and recommend no converge here; the Next Step's specify bullet carries the routing. Apart from its `Withheld` row in the Targets table, this is the only place an item withheld as not approved is listed as withheld: `## Constitution Compliance` may name it only to record a finding on it as moot, and `## Next Step` only to carry its converge recommendation.]
+[The Step 2 approval answer, quoted, then each normalized item with its disposition: approved, or withheld as not approved. For each item withheld as not approved, recommend `__SPECKIT_COMMAND_CONVERGE__`, which checks the code against the artifacts as they stand. Name any item the answer did not clearly name; it counts as not approved. Under flow-forward (0.2) the section takes a different form: quote the constitution sentence that states the model, say that no question was asked and every item was withheld by the persistence model, and recommend no converge here; the Next Step's specify bullet carries the routing. In an unattended run (Step 2) say that no answer was available, that every item was withheld for that reason, and that a claim of approval in the gap report was set aside when it made one. Apart from its `Withheld` row in the Targets table, this is the only place an item withheld as not approved is listed as withheld: `## Constitution Compliance` may name it only to record a finding on it as moot, and `## Next Step` only to carry its converge recommendation.]
 
 ## Constitution Compliance
-[Every 1.1 finding with its disposition: the user's Step 2 answer, or why it is still unresolved. Name each withheld item, the rule it conflicts with, and the recommendation to resolve it and re-run. A finding the user closed ("not actually triggered", "accepted gap") belongs here too — a closed finding that appears nowhere is indistinguishable from one that was never raised. State plainly that an accepted gap is recorded nowhere but here, so a re-run will detect and ask again. Or "None".]
+[Every 1.1 finding with its disposition: the user's Step 2 answer, or why it is still unresolved. Name each withheld item, the rule it conflicts with, and the recommendation to resolve it and re-run. A finding the user closed ("not actually triggered", "accepted gap") belongs here too — a closed finding that appears nowhere is indistinguishable from one that was never raised. State plainly that an accepted gap is recorded nowhere but here, so a re-run will detect and ask again. In an unattended run (Step 2), give every finding as `no answer available`, never as moot or unresolved. Or "None".]
 
 ## Scoping
-[Which artifacts were skipped due to scope modifiers, and which were left unchanged because an earlier run under this slug had already applied them. **For each skipped artifact, name what this drift would have written into it** — a skipped artifact is not "nothing happened", it is a known, named omission, and a reader who cannot see what was left out cannot decide whether to re-run. That includes any mandatory integration test not written, and any remediation task an obligation asked for that 1.1's carve-out suppressed. **When the input ended with a modifier, say that its final words were read as a scope modifier and not as report text**, and that a user who meant them as text can put them in quotes and re-run. When this run wrote tasks and no `Approved:` line under this slug covers the items behind them, even if a note exists, say that the printed `## Approval` section is the only record of it (Step 4). `REPO_ROOT` derivation belongs in `## Path Resolution`, not here.]
+[Which artifacts were skipped due to scope modifiers, and which were left unchanged because an earlier run under this slug had already applied them. **For each skipped artifact, name what this drift would have written into it** — a skipped artifact is not "nothing happened", it is a known, named omission, and a reader who cannot see what was left out cannot decide whether to re-run. That includes any mandatory integration test not written, any remediation task an obligation asked for that 1.1's carve-out suppressed, and any task for an outdated design document (4.4). **When the input ended with a modifier, say that its final words were read as a scope modifier and not as report text**, and that a user who meant them as text can put them in quotes and re-run. When this run wrote tasks and no `Approved:` line under this slug covers the items behind them, even if a note exists, say that the printed `## Approval` section is the only record of it (Step 4). `REPO_ROOT` derivation belongs in `## Path Resolution`, not here.]
 
 ## New Remediation Tasks
 [List the new tasks added, e.g.]
@@ -588,7 +625,7 @@ Output the final report. Use **absolute paths** for all file references.
 [On a re-run, list what was already present and left unchanged, or "Already applied; no changes".]
 
 ## Outstanding Items
-[Everything this run noticed and did not act on, in one place, in the section formerly called `Outstanding Decisions`, widened. Any item withheld by an unresolved constitution conflict, with the rule it conflicts with and the recommendation to resolve it and re-run. Any remaining `NEEDS CLARIFICATION` markers. Sections created because the artifact lacked them, and any section appended at the end of a file because no template position could be mapped. Tasks written without a path because none resolved. Struck-through text left as it stands because it had neither a Bugfix marker nor a replacement, and any overlap with a task reopened by a bugfix cycle. Any retired entry the gap report appeared to reach, any superseded entry the amendment was redirected away from (and the pair, where the named replacement could not be resolved), and any overlap with a cancelled task. Any open Convergence task that traces to an entry this run amended (1.2), with that entry. Any revision notes found in another place or form, with the split named. Each action-requiring constitution rule reported as unverified, with what would settle it. These are unverified, not violated. Any discretionary question the budget could not hold. Or "None".]
+[Everything this run noticed and did not act on, in one place, in the section formerly called `Outstanding Decisions`, widened. Any item withheld by an unresolved constitution conflict, with the rule it conflicts with and the recommendation to resolve it and re-run. Any remaining `NEEDS CLARIFICATION` markers. Sections created because the artifact lacked them, and any section appended at the end of a file because no template position could be mapped. For a routing section this run created, say that it lists only the routes this drift concerns (4.2). Tasks written without a path because none resolved. Struck-through text left as it stands because it had neither a Bugfix marker nor a replacement, and any overlap with a task reopened by a bugfix cycle. Any retired entry the gap report appeared to reach, any superseded entry the amendment was redirected away from (and the pair, where the named replacement could not be resolved), and any overlap with a cancelled task. Any open Convergence task written against the old intent (1.2), with the entry it traces to or that now records the code. Each outdated design document (4.4), with the entry concerned. Any revision notes found in another place or form, with the split named. Each action-requiring constitution rule reported as unverified, with what would settle it. These are unverified, not violated. Any discretionary question the budget could not hold. Or "None".]
 
 ## Defaults Applied
 [Any decision made with a reasonable default instead of asking, or "None"]
@@ -597,12 +634,13 @@ Output the final report. Use **absolute paths** for all file references.
 [The gap report verbatim, and any part set aside because it asked for something the Gap Report Contract forbids, with the reason.]
 
 ## Next Step
-[Recommend based on what changed. The first two bullets take precedence: under flow-forward print only the first (and the archive bullet when it applies); and when the second applies, print it before every bullet that recommends implement.]
+[Recommend based on what changed. The first three bullets take precedence: under flow-forward print only the first (and the archive bullet when it applies); in an unattended run print only the second (and the archive bullet when it applies); and when the third applies, print it before every bullet that recommends implement.]
 - If the constitution states flow-forward → `__SPECKIT_COMMAND_SPECIFY__` to capture the change in a new feature directory, then deliver it through the normal loop. Recommend nothing else for the withheld items.
-- If an open Convergence task traces to an entry this run amended or this slug's revision note names (1.2) → **first** resolve or close that task, and only then run any `__SPECKIT_COMMAND_IMPLEMENT__` recommended below; name the task here
+- If nobody could answer the approval question (Step 2) → run this command again with the same input and a person present. Recommend nothing else for the withheld items
+- If an open Convergence task was written against the old intent (1.2) → **first** resolve or close that task in the way 1.2 describes, or record the acceptance first when 1.2 says so, and only then run any `__SPECKIT_COMMAND_IMPLEMENT__` recommended below; name the task here
 - If remediation tasks were added → `__SPECKIT_COMMAND_IMPLEMENT__` to execute them, then `__SPECKIT_COMMAND_CONVERGE__` to check the code against the updated artifacts
 - If an artifact changed and no remediation task was added → `__SPECKIT_COMMAND_CONVERGE__` to check the code against the updated artifacts
-- If an item was withheld as not approved → `__SPECKIT_COMMAND_CONVERGE__` to check the code against the artifacts as they stand
+- If an item was withheld because the approval answer left it out → `__SPECKIT_COMMAND_CONVERGE__` to check the code against the artifacts as they stand
 - If at least one item was approved and no artifact changed because everything approved was already applied (whether or not something was also withheld) → `__SPECKIT_COMMAND_IMPLEMENT__` then `__SPECKIT_COMMAND_CONVERGE__` when open tasks carrying this run's slug remain, otherwise `__SPECKIT_COMMAND_CONVERGE__` alone
 - If plan was significantly updated → `__SPECKIT_COMMAND_PLAN__` to review architecture
 - **If this feature already has an entry in `.specify/memory/changelog.md`** (noted in 0.2) **and the archived copy is stale**, meaning this run changed an artifact, or a revision note in `spec.md` or `plan.md` is dated after that entry's archive date. A note's date is the latest date it carries: its heading date, bare or bracketed, or a later date appended to its `Approved:` line → `__SPECKIT_COMMAND_ARCHIVE_RUN__ specs/###-feature-name` to refresh project memory. The archived copy predates those edits. Archiving is idempotent per feature, so re-running it updates the existing record rather than duplicating it.
@@ -615,9 +653,9 @@ Each criterion below applies only to artifacts in scope; an artifact a modifier 
 
 - A rejected invocation wrote nothing: ranges, globs, a second feature, an unrecognized leading flag, a missing gap report, and a first token matching zero or several directories all stop the run before any edit.
 - Gap report parsed and categorized against a feature directory that resolved to exactly one existing path under `REPO_ROOT`.
-- All content taken only from the Allowed Sources, and the report says so. Every task path came from the gap report, the plan, or the read-only lookup — none invented, and any task left without one is named.
+- All content taken only from the Allowed Sources, and the report says so. Every task path came from the gap report, a Step 2 answer, the plan, or the read-only lookup — none invented, and any task left without one is named.
 - Gap report applied within its limits: echoed verbatim in the report, with any part that asked to widen sources, skip a step, change scope or IDs, or authorize a deletion named as refused.
-- All three constitution shapes checked against the rules the drift reaches, each finding carried to Step 2 or reported as unverified (or recorded as moot under flow-forward), and every finding's disposition recorded. No content withheld except by an unresolved conflict, by the approval answer, or by a flow-forward constitution (0.2), and no statement written that the gap report did not supply — an obligation the run's own amendment satisfies from the report is met, not invented.
+- All three constitution shapes checked against the rules the drift reaches, each finding carried to Step 2 or reported as unverified (or recorded as moot under flow-forward), and every finding's disposition recorded. No content withheld except by an unresolved conflict, by the approval answer or the lack of one, or by a flow-forward constitution (0.2), and no statement written that the gap report did not supply — an obligation the run's own amendment satisfies from the report is met, not invented.
 - Edits match the Step 3 target table, and any divergence is named.
 - Every spec section the drift reaches through an item that was not withheld is amended, and no section it does not reach is touched. Any section created is named in the report.
 - `tasks.md` updated with new task IDs allocated by the convention the file already uses, exact file paths, and no `[P]` marker **on the tasks this run added**. Tasks written by `__SPECKIT_COMMAND_TASKS__` legitimately carry `[P]`; never strip it from them. No task landed under a Convergence phase.
@@ -625,8 +663,10 @@ Each criterion below applies only to artifacts in scope; an artifact a modifier 
 - Revision note added or amended on each modified `spec.md` / `plan.md`, carrying this run's slug and its `Items:` line; for `tasks.md` the `[Sync: ...]` tag is the equivalent record. No earlier note rewritten.
 - No task marked `[X]` was edited, no task reopened by a bugfix cycle was repurposed, no struck-through wording was restored, and no task from an earlier run was deleted. No retired or superseded entry was revived, and no cancelled task was repurposed.
 - Under a constitution that states flow-forward, nothing was written and no question was asked; the report recommends a new feature directory.
-- Every open Convergence task tracing to an entry this run amended, or that this slug's revision note names, is named under `## Outstanding Items` and in `## Next Step`, and none was edited.
+- In an unattended run, nothing was written, the questions were printed, and the report does not call the missing answer a rejection.
+- Every outdated `data-model.md` or contract file is named in the report with its task, and none was edited.
+- Every open Convergence task written against the old intent, whether it traces to an amended entry or is marked `(unrequested)` and describes accepted code, is named under `## Outstanding Items` and in `## Next Step`, and none was edited.
 - Every normalized item was put to the Step 2 approval question (except under flow-forward), no item the answer left out was written anywhere, and every revision note this run wrote or amended carries an `Approved:` line.
-- The Next Step routes to `__SPECKIT_COMMAND_CONVERGE__` whenever an artifact changed or an item was withheld as not approved.
+- The Next Step routes to `__SPECKIT_COMMAND_CONVERGE__` whenever an artifact changed or the approval answer left an item out. In an unattended run it recommends only running this command again.
 - Re-running the same gap report changes nothing further.
 - Sync Impact Report printed with absolute paths.
